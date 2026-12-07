@@ -31,15 +31,15 @@ show its basis:
 """
 import html
 
-AS_OF = "November 30, 2026"
+AS_OF = "December 7, 2026"
 ACADEMY_URL = "https://jits.gg/academy/labyrinth-bjj-4377"
 
 ATHLETES_TRACKED = 141
-WITH_RECORD = 119
+WITH_RECORD = 120
 WINS = 1985
-LOSSES = 1039
-MATCHES = 3024
-WIN_RATE = 66          # percent of tracked matches won
+LOSSES = 1075
+MATCHES = 3060
+WIN_RATE = 65          # percent of tracked matches won
 GOLDS_2026 = 184
 WITH_GOLD_2026 = 42
 PROFILED = 95
