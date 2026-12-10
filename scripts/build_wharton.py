@@ -294,6 +294,28 @@ def fmt_time(t):
     return "%d:%02d %s" % ((h % 12) or 12, m, "AM" if h < 12 else "PM")
 
 
+def class_phrase(S, name):
+    """'Tuesday and Thursday, 6:30 to 7:30 PM' for a class, summarised from the schedule
+    itself, so page copy can never drift from the timetable. Empty when the class has no
+    timed rows, and always empty before launch (S.schedule is empty when live is false),
+    so no page states a class time the schedule does not carry."""
+    groups = {}
+    for r in S.schedule:
+        if r["class"] == name and r["start"]:
+            groups.setdefault((r["start"], r["end"]), []).append(r["day"])
+    parts = []
+    for (start, end), days in sorted(groups.items(), key=lambda kv: DAYS.index(kv[1][0])):
+        ordered = [d for d in DAYS if d in days]
+        if len(ordered) == 1:
+            dstr = ordered[0]
+        elif len(ordered) == 2:
+            dstr = ordered[0] + " and " + ordered[1]
+        else:
+            dstr = ", ".join(ordered[:-1]) + " and " + ordered[-1]
+        parts.append(("%s, %s to %s" % (dstr, fmt_time(start), fmt_time(end))) if end else ("%s, %s" % (dstr, fmt_time(start))))
+    return "; ".join(parts)
+
+
 def normalise_schedule(rows):
     """Validated, sorted rows. `start` may be empty (time not announced yet): such a row
     sorts after the timed rows of its day and renders as "Time to be announced". A start
@@ -1102,7 +1124,7 @@ def loc_cards(S):
 # JSON-LD offer catalog; the page copy that describes them is in the page_* functions.
 PROGRAM_SERVICES = [
     ("Kids Jiu-Jitsu", "/programs/kids-bjj-wharton", "Brazilian jiu-jitsu classes for children in Wharton, TX."),
-    ("Adult Brazilian Jiu-Jitsu", "/programs/adult-bjj-wharton", "Brazilian jiu-jitsu for adults in Wharton, TX. Tuesday and Thursday, 6:30 to 7:30 PM."),
+    ("Adult Brazilian Jiu-Jitsu", "/programs/adult-bjj-wharton", "Brazilian jiu-jitsu for adults in Wharton, TX."),
 ]
 
 AREAS_SERVED = ["Wharton", "El Campo", "East Bernard", "Boling", "Hungerford", "Louise"]
@@ -1122,7 +1144,7 @@ def business_schema(S):
         "@id": S.url + "/#business",
         "name": SITE_NAME,
         "alternateName": "Labyrinth Brazilian Jiu-Jitsu Wharton",
-        "description": ("Kids jiu-jitsu, adult kickboxing, women's self defense jiu-jitsu and adult jiu-jitsu in Wharton, Texas, "
+        "description": ("Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu in Wharton, Texas, "
                         "led by Joe Herrera, a brown belt under Prof. Anthony Curry. Part of Labyrinth BJJ. Your first class is free."),
         "url": S.url,
         "telephone": "+1-" + S.phone.strip("() ").replace(") ", "-").replace(")", "-"),
@@ -1217,9 +1239,9 @@ def faq_ages(S):
 def faq_classes(S):
     if S.schedule:
         return ("What classes are there?",
-                "Kids jiu-jitsu, adult kickboxing and women's self defense jiu-jitsu are on the schedule. Adult jiu-jitsu is coming soon.")
+                "Kids jiu-jitsu in two age bands (3 to 6 and 7 to 12), teens jiu-jitsu (13 to 15), kids kickboxing and adult jiu-jitsu are on the schedule.")
     return ("What classes are there?",
-            "Wharton's first classes are kids jiu-jitsu, adult kickboxing and women's self defense jiu-jitsu, and adult jiu-jitsu is coming soon. Class times are coming soon.")
+            "Wharton's first classes are kids jiu-jitsu, teens jiu-jitsu, kids kickboxing and adult jiu-jitsu. Class times are coming soon.")
 
 
 def home_faqs(S):
@@ -1263,7 +1285,10 @@ def program_cards(S, h):
     kb_when = class_when(S, "Kickboxing")
     wsd_when = class_when(S, "Women")
     kids_tag = ("Kids &middot; %s" % esc(kids_when)) if kids_when else "Kids &middot; times coming soon"
-    kb_tag = ("Adults &middot; %s" % esc(kb_when)) if kb_when else "Adults &middot; times coming soon"
+    kb_tag = ("Kids &middot; %s" % esc(kb_when)) if kb_when else "Kids &middot; times coming soon"
+    adult_when = class_when(S, "Adult BJJ")
+    adult_tag = ("Adults &middot; %s" % esc(adult_when)) if adult_when else "Adults &middot; Coming soon"
+    adult_desc = "Brazilian jiu-jitsu for adults, beginners included. Your first class is free." if adult_when else "Brazilian jiu-jitsu for adults, beginners included. Adult jiu-jitsu class times are coming soon."
     wsd_tag = ("Women &middot; %s" % esc(wsd_when)) if wsd_when else "Women &middot; times coming soon"
     kids_rows = [r for r in S.schedule if "kids jiu-jitsu" in r["class"].lower() and r["start"]]
     if kids_rows:
@@ -1283,13 +1308,13 @@ def program_cards(S, h):
           <span class="program-card__more">Kids classes &rarr;</span>
         </div>
       </a>
-      <a href="/programs/adult-bjj-wharton{'#kickboxing' if kb_when else ''}" class="program-card program-card--half">
+      <a href="/programs/kids-bjj-wharton" class="program-card program-card--half">
         {picture('wharton-gear', 'Heavy bag and striking gear on the shelves at Labyrinth BJJ Wharton', cls='program-card__pic')}
         <div class="program-card__body">
           <p class="program-card__tag">{kb_tag}</p>
-          <{h} class="program-card__title">Adult Kickboxing</{h}>
-          <p class="program-card__desc">Kickboxing for adults: punches and kicks. Your first class is free.</p>
-          <span class="program-card__more">Adult kickboxing &rarr;</span>
+          <{h} class="program-card__title">Kids Kickboxing</{h}>
+          <p class="program-card__desc">Kickboxing for kids: punches and kicks. Your first class is free.</p>
+          <span class="program-card__more">Kids kickboxing &rarr;</span>
         </div>
       </a>
       <a href="/programs/womens-self-defense-wharton" class="program-card program-card--half">
@@ -1304,9 +1329,9 @@ def program_cards(S, h):
       <a href="/programs/adult-bjj-wharton" class="program-card program-card--half">
         {picture('adult-card', 'Labyrinth BJJ coaches celebrating gold medals', cls='program-card__pic')}
         <div class="program-card__body">
-          <p class="program-card__tag">Adults &middot; Coming soon</p>
+          <p class="program-card__tag">{adult_tag}</p>
           <{h} class="program-card__title">Adult Jiu-Jitsu</{h}>
-          <p class="program-card__desc">Brazilian jiu-jitsu for adults, beginners included. Adult jiu-jitsu class times are coming soon.</p>
+          <p class="program-card__desc">{adult_desc}</p>
           <span class="program-card__more">Adult jiu-jitsu &rarr;</span>
         </div>
       </a>
@@ -1346,18 +1371,18 @@ def page_home(S):
              preload="/assets/hero-team.webp", priority="1.0", changefreq="weekly")
     op = opening_line(S)
     if S.live:
-        p.description = ("Kids jiu-jitsu, adult kickboxing and women's self defense in Wharton, TX. Led by Joe Herrera, "
+        p.description = ("Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu in Wharton, TX. Led by Joe Herrera, "
                          "a brown belt under Prof. Anthony Curry. First class free.")
         badge = soon_badge(op) if op else ""
         h1 = '<b class="nw">Jiu-Jitsu</b> &amp; Kickboxing in <span>Wharton, Texas</span>'
-        sub = ("Kids jiu-jitsu, adult kickboxing, women's self defense jiu-jitsu and adult jiu-jitsu (coming soon), led by Joe Herrera, "
+        sub = ("Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu, led by Joe Herrera, "
                "a brown belt under Prof. Anthony Curry. Part of the Labyrinth BJJ family. Your first class is free.")
     else:
         p.description = ("Labyrinth BJJ is bringing jiu-jitsu and kickboxing to Wharton, TX, led by Joe Herrera, a brown belt under Prof. Anthony Curry. "
                          "Coming soon. Get notified and claim a free first class.")
         badge = soon_badge("Coming soon to Wharton, TX")
         h1 = '<b class="nw">Jiu-Jitsu</b> &amp; Kickboxing are coming to <span>Wharton, Texas</span>'
-        sub = ("Labyrinth BJJ is opening a Wharton gym with kids jiu-jitsu, adult kickboxing, women's self defense and adult jiu-jitsu, "
+        sub = ("Labyrinth BJJ is opening a Wharton gym with kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu, "
                "led by Joe Herrera, a brown belt under Prof. Anthony Curry. Class times, prices and the address are coming soon. Your first class is free.")
     p.schema = [business_schema(S), faq_schema(home_faqs(S))]
 
@@ -1528,7 +1553,7 @@ def page_programs_hub(S):
   <div class="container">
     <p class="section-label">Programs</p>
     <h1 class="prog-hero__title">What We Teach in Wharton</h1>
-    <p class="prog-hero__lead">Kids jiu-jitsu, adult kickboxing, women's self defense jiu-jitsu and adult jiu-jitsu (coming soon) at Labyrinth BJJ Wharton. Every one starts with a free first class.</p>
+    <p class="prog-hero__lead">Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu at Labyrinth BJJ Wharton. Every one starts with a free first class.</p>
     <div class="prog-prose" style="margin-top:var(--space-6)">
       <p>If it is for a child, it is <a href="/programs/kids-bjj-wharton">kids jiu-jitsu</a>. {kids_now} If it is for you and you want self defense, it is <a href="/programs/womens-self-defense-wharton">women's self defense</a>. If you want jiu-jitsu classes for adults, it is <a href="/programs/adult-bjj-wharton">adult jiu-jitsu</a>, and it does not matter that you have never done a combat sport, because most people who start have not.</p>
       <p>{hub_note}</p>
@@ -1550,8 +1575,8 @@ def page_programs_hub(S):
   <div class="container">
 {section_head('Two arts', 'JIU-JITSU AND KICKBOXING')}
     <div class="prog-groups stagger">
-      <div class="prog-group"><p class="prog-group__tag">Grappling</p><h3 class="prog-group__title">Jiu-jitsu</h3><p class="prog-group__desc">Brazilian jiu-jitsu is leverage, position and control. There is no striking in it. It is the art behind the kids jiu-jitsu, women's self defense and adult classes.</p></div>
-      <div class="prog-group"><p class="prog-group__tag">Striking</p><h3 class="prog-group__title">Kickboxing</h3><p class="prog-group__desc">Kickboxing is punches and kicks. At Wharton it is an adult class, on Tuesday and Thursday evenings.</p></div>
+      <div class="prog-group"><p class="prog-group__tag">Grappling</p><h3 class="prog-group__title">Jiu-jitsu</h3><p class="prog-group__desc">Brazilian jiu-jitsu is leverage, position and control. There is no striking in it. It is the art behind the kids, teens and adult jiu-jitsu classes.</p></div>
+      <div class="prog-group"><p class="prog-group__tag">Striking</p><h3 class="prog-group__title">Kickboxing</h3><p class="prog-group__desc">Kickboxing is punches and kicks. At Wharton it is a kids class, on Tuesday and Thursday evenings.</p></div>
       <div class="prog-group"><p class="prog-group__tag">Free</p><h3 class="prog-group__title">The first class costs nothing</h3><p class="prog-group__desc">No commitment. Try it, then decide.</p></div>
     </div>
   </div>
@@ -1577,15 +1602,16 @@ def adult_faqs(S):
 
 def page_adult(S):
     trail = [("/programs/", "Programs"), ("/programs/adult-bjj-wharton", "Adult BJJ")]
+    adult_phrase = class_phrase(S, "Adult BJJ")
     desc = ("Adult jiu-jitsu in Wharton, TX at Labyrinth BJJ Wharton. Beginners welcome, led by Joe Herrera. "
-            "Adult BJJ Tuesday and Thursday, 6:30 to 7:30 PM. Your first class is free.")
+            + ("Adult BJJ " + adult_phrase + ". " if adult_phrase else "")
+            + "Your first class is free.")
     p = Page("/programs/adult-bjj-wharton", "programs/adult-bjj-wharton.html", "Adult BJJ Classes in Wharton, TX | Labyrinth BJJ Wharton",
              desc, og_title="Adult BJJ in Wharton, TX | Labyrinth BJJ Wharton", og_image="assets/og-wharton.jpg",
              crumbs=trail, priority="0.9")
     faqs = adult_faqs(S)
     p.schema = [service_schema(S, "Adult Brazilian Jiu-Jitsu", desc, p.route), breadcrumb_schema(S, trail), faq_schema(faqs)]
     sched = schedule_week(S, audiences=("adult", "all"), exclude=("Kickboxing",))
-    kb_sched = schedule_week(S, audiences=("adult",), only=("Kickboxing",))
     sched_block = sched or soon_card("Adult class times coming soon",
                                      "Adult jiu-jitsu class times have not been announced yet. Put your name on the list and we will email you as soon as they are.",
                                      ("/contact#free-class", "Get notified"))
@@ -1594,15 +1620,6 @@ def page_adult(S):
                                   "Wharton prices are not set yet. Your first class is free, and prices will be posted on the pricing page once they are confirmed.",
                                   ("/pricing", "About pricing"))
     fact_sched = "On the schedule" if sched else "To be announced"
-    kb_section = ("""
-<section class="prog-section prog-section--surface" id="kickboxing">
-  <div class="container">
-""" + section_head('Also at Wharton', 'ADULT KICKBOXING') + f"""
-    <p class="prog-prose fade-in" style="max-width:62ch">Adult kickboxing runs at Labyrinth BJJ Wharton on Tuesday and Thursday evenings and is taught by <a href=\"/coaches/joe-herrera#certified\">Joe Herrera, a certified Full Instructor in kickboxing</a>. Your first class is free, with no commitment. Call or email us if you have questions about what to expect.</p>
-    {kb_sched}
-  </div>
-</section>
-""") if kb_sched else ""
     p.body = crumbs_html([("/", "Home"), ("/programs/", "Programs"), (None, "Adult BJJ")]) + f"""
 <header class="prog-hero">
   <div class="container">
@@ -1655,7 +1672,6 @@ def page_adult(S):
     {sched_block}
   </div>
 </section>
-{kb_section}
 <section class="prog-section prog-section--surface">
   <div class="container">
 {section_head('Coaching', 'WHO TEACHES IT')}
@@ -2096,7 +2112,7 @@ def page_joe(S):
     <div class="split split--portrait">
       <div class="prog-prose fade-in">
         <p>Joe started his martial arts journey at 18, right after high school football. At 22 he had his first cage fight, and since then he has competed more than a dozen times in Brazilian jiu-jitsu.</p>
-        <p>Today he trains under Prof. Anthony Curry and leads Labyrinth BJJ Wharton: the kids jiu-jitsu classes, adult kickboxing, and women's self defense. He has competed in the cage and on the jiu-jitsu mat, and he brings that experience to every class.</p>
+        <p>Today he trains under Prof. Anthony Curry and leads Labyrinth BJJ Wharton: the kids and teens jiu-jitsu classes, kids kickboxing, and adult jiu-jitsu. He has competed in the cage and on the jiu-jitsu mat, and he brings that experience to every class.</p>
       </div>
       <div class="prog-facts prog-facts--stack stagger">
         <div class="prog-fact"><div class="prog-fact__label">Started</div><div class="prog-fact__value">MMA at <em>18</em></div></div>
@@ -2113,7 +2129,7 @@ def page_joe(S):
     <div class="split">
       <div class="prog-prose fade-in">
         <p>On April 28, 2026, the Gomez Academy of Martial Arts of Wharton, Texas certified Joe as a <strong>Full Instructor</strong> in the art and science of kickboxing and Jeet Kune Do concepts, after comprehensive training under the academy's standards.</p>
-        <p>That is the kickboxing behind the adult kickboxing classes at Labyrinth BJJ Wharton. His jiu-jitsu rank is a brown belt under Prof. Anthony Curry.</p>
+        <p>That is the kickboxing behind the kids kickboxing classes at Labyrinth BJJ Wharton. His jiu-jitsu rank is a brown belt under Prof. Anthony Curry.</p>
       </div>
       <figure class="cert fade-in">
         {picture('joe-certificate', "Framed certificate from the Gomez Academy of Martial Arts of Wharton, Texas, naming Joe Herrera a Full Instructor in kickboxing and Jeet Kune Do concepts, dated April 28, 2026")}
@@ -2163,11 +2179,13 @@ def page_schedule(S):
     else:
         p.description = "The Labyrinth BJJ Wharton class schedule is coming soon. Get notified when class times are set and claim a free first class."
         lead = "The Wharton class schedule is not set yet. Tell us you are interested and you will be the first to know when it is, with your free first class on us."
+    adult_phrase = class_phrase(S, "Adult BJJ")
+    adult_answer = ("Adult BJJ runs " + adult_phrase + ". Your first class is free.") if adult_phrase else "Adult class times will be posted on this page as soon as they are set. Your first class is free."
     faqs = [("When will the Wharton class schedule be posted?",
              "It is on this page." if has_real else "As soon as it is confirmed. Put your name on the list and we will email you the moment it is posted."),
             ("Is the first class free?", "Yes. Your first class at Labyrinth BJJ Wharton is free, with no commitment."),
             ("Are there classes for kids?", kids_now(S) + (" The kids classes are on the timetable." if has_real else " Kids class times will be on this page when the schedule is set.")),
-            ("When are the adult jiu-jitsu classes?", "Adult BJJ runs Tuesday and Thursday, 6:30 to 7:30 PM. Your first class is free.")]
+            ("When are the adult jiu-jitsu classes?", adult_answer)]
     p.schema = [breadcrumb_schema(S, trail), faq_schema(faqs)]
     week = schedule_week(S, filters=True)
     if has_real:
@@ -2186,7 +2204,7 @@ def page_schedule(S):
     else:
         main = f"""<section class="prog-section">
   <div class="container">
-    {soon_card("Class times coming soon", "We are setting the Wharton timetable now. The first classes are kids jiu-jitsu, adult kickboxing and women's self defense, with adult jiu-jitsu to follow. When the times are confirmed they will be posted on this page, and everyone on the list will get an email first.")}
+    {soon_card("Class times coming soon", "We are setting the Wharton timetable now. The first classes are kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu. When the times are confirmed they will be posted on this page, and everyone on the list will get an email first.")}
   </div>
 </section>
 
@@ -2492,7 +2510,7 @@ AREAS = [
         "slug": "bjj-el-campo", "place": "El Campo", "isd": "El Campo ISD",
         "eyebrow": "El Campo, Wharton County",
         "title": "Jiu-Jitsu & Kickboxing Near El Campo, TX | Labyrinth BJJ Wharton",
-        "description": "Kids jiu-jitsu, adult kickboxing and women's self defense, serving families from El Campo, TX. Labyrinth BJJ Wharton. First class free.",
+        "description": "Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu, serving families from El Campo, TX. Labyrinth BJJ Wharton. First class free.",
         "lead": "Labyrinth BJJ Wharton is the new Labyrinth gym in Wharton County, and we are serving families from El Campo, up US 59.",
         "body": [
             "If you live in El Campo, Wharton is up US 59, and a Labyrinth gym that close is the whole reason this page exists. We do not quote a drive time: your own maps app will give you a better answer than any estimate of ours.",
@@ -2515,7 +2533,7 @@ AREAS = [
         "slug": "bjj-east-bernard", "place": "East Bernard", "isd": "East Bernard ISD",
         "eyebrow": "East Bernard, Wharton County",
         "title": "Jiu-Jitsu & Kickboxing Near East Bernard, TX | Labyrinth BJJ Wharton",
-        "description": "Kids jiu-jitsu, adult kickboxing and women's self defense, serving families from East Bernard, TX. Labyrinth BJJ Wharton. First class free.",
+        "description": "Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu, serving families from East Bernard, TX. Labyrinth BJJ Wharton. First class free.",
         "lead": "A Labyrinth gym is open to families in Wharton, and we are serving families from East Bernard who want jiu-jitsu and kickboxing without a trip into Houston.",
         "body": [
             "East Bernard and Wharton are both in Wharton County. We have not worked out a drive time; check it on your own map and decide whether a regular class fits your week.",
@@ -2538,7 +2556,7 @@ AREAS = [
         "slug": "bjj-boling", "place": "Boling", "isd": "Boling ISD",
         "eyebrow": "Boling, Wharton County",
         "title": "Jiu-Jitsu & Kickboxing Near Boling, TX | Labyrinth BJJ Wharton",
-        "description": "Kids jiu-jitsu, adult kickboxing and women's self defense, serving families from Boling, TX. Labyrinth BJJ Wharton. First class free.",
+        "description": "Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu, serving families from Boling, TX. Labyrinth BJJ Wharton. First class free.",
         "lead": "Labyrinth BJJ Wharton is in the county seat, and we are serving families from Boling who have never trained and are curious.",
         "body": [
             "Boling and Wharton are in the same county. We are not going to guess a drive time; your map will tell you.",
@@ -2561,11 +2579,11 @@ AREAS = [
         "slug": "bjj-hungerford", "place": "Hungerford", "isd": None,
         "eyebrow": "Hungerford, Wharton County",
         "title": "Jiu-Jitsu & Kickboxing Near Hungerford, TX | Labyrinth BJJ Wharton",
-        "description": "Kids jiu-jitsu, adult kickboxing and women's self defense, serving families from Hungerford, TX. Labyrinth BJJ Wharton. First class free.",
+        "description": "Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu, serving families from Hungerford, TX. Labyrinth BJJ Wharton. First class free.",
         "lead": "Hungerford is a small community, so this is a short page: Labyrinth BJJ Wharton is the nearest Labyrinth gym and we are serving families from Hungerford.",
         "body": [
             "Hungerford and Wharton are both in Wharton County. We have not published a drive time. Check the route on your own map.",
-            "Here is what is useful to know today. Wharton has kids jiu-jitsu, adult kickboxing, a women's self defense jiu-jitsu class, and adult jiu-jitsu coming soon. The first class is free, and the schedule page has every class time.",
+            "Here is what is useful to know today. Wharton has kids and teens jiu-jitsu, kids kickboxing, and adult jiu-jitsu. The first class is free, and the schedule page has every class time.",
             "If you are from Hungerford, tell us when you call or book. It costs nothing, and it tells us which communities people are writing from.",
         ],
         "cards": [
@@ -2584,7 +2602,7 @@ AREAS = [
         "slug": "bjj-louise", "place": "Louise", "isd": "Louise ISD",
         "eyebrow": "Louise, Wharton County",
         "title": "Jiu-Jitsu & Kickboxing Near Louise, TX | Labyrinth BJJ Wharton",
-        "description": "Kids jiu-jitsu, adult kickboxing and women's self defense, serving families from Louise, TX. Labyrinth BJJ Wharton. First class free.",
+        "description": "Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu, serving families from Louise, TX. Labyrinth BJJ Wharton. First class free.",
         "lead": "Labyrinth BJJ Wharton is serving families from Louise and the surrounding area, and the first class is free so you can find out how the drive feels.",
         "body": [
             "Louise and Wharton are in the same county, but we have not measured the drive and we are not going to pretend it is short or long. Check the route on your own map against the days and times you would actually be driving.",
@@ -3031,7 +3049,7 @@ This file follows the llms.txt convention (https://llmstxt.org). While the site 
 ## The essentials
 
 - **Status**: coming soon, not yet open
-- **Programs**: kids jiu-jitsu, women's self defense jiu-jitsu, adult kickboxing (Tuesday and Thursday), adult jiu-jitsu (adult jiu-jitsu coming soon)
+- **Programs**: kids jiu-jitsu, teens jiu-jitsu, kids kickboxing, adult jiu-jitsu
 - **First class**: free
 - **Lead instructor**: Joe Herrera, brown belt under Prof. Anthony Curry (owner and head instructor of Labyrinth BJJ)
 - **Phone**: {S.phone}
@@ -3050,7 +3068,7 @@ This file follows the llms.txt convention (https://llmstxt.org). While the site 
 Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top {j.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{j.NATIONAL_RANK} of {j.NATIONAL_OF:,} as of {j.AS_OF}). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: {PARENT_URL}
 """
     out = [f"# {SITE_NAME}", "",
-           f"> Jiu-jitsu and kickboxing gym in Wharton, Texas, part of Labyrinth BJJ. Kids jiu-jitsu, adult kickboxing, women's self defense jiu-jitsu, adult jiu-jitsu (coming soon). Lead instructor: Joe Herrera, a brown belt under Prof. Anthony Curry. The first class is free.", "",
+           f"> Jiu-jitsu and kickboxing gym in Wharton, Texas, part of Labyrinth BJJ. Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu. Lead instructor: Joe Herrera, a brown belt under Prof. Anthony Curry. The first class is free.", "",
            "This file follows the llms.txt convention (https://llmstxt.org). Every fact here is also on the pages linked beneath it; if the two ever disagree, the page is right and this file is stale.", "",
            "## The essentials", ""]
     if S.has_address:
@@ -3064,7 +3082,7 @@ Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the to
                    "before opening day lock in $%s/mo for their first year, then $%s/mo. Details and the entry form: %s/grand-opening"
                    % (S.opening_weekday, S.opening[1], go["prize_value"], go["founding_price"], go["regular_price"], S.url))
     out += [f"- **Phone**: {S.phone}", f"- **Email**: {S.email}", "- **First class**: free",
-            "- **Programs**: kids jiu-jitsu, women's self defense jiu-jitsu, adult kickboxing (Tuesday and Thursday), adult jiu-jitsu (adult jiu-jitsu coming soon)",
+            "- **Programs**: kids jiu-jitsu (ages 3 to 6 and 7 to 12), teens jiu-jitsu (ages 13 to 15), kids kickboxing, adult jiu-jitsu",
             "- **Lead instructor**: Joe Herrera, brown belt under Prof. Anthony Curry and a certified Full Instructor in kickboxing and Jeet Kune Do concepts"]
     if S.kids_ages:
         out.append("- **Kids classes**: %s for now" % S.kids_ages)

@@ -82,8 +82,8 @@ try {
   {
     const { ctx, page, errors, posts } = await open('/schedule')
     const cells = await page.$$('.sc__class[data-book-class]')
-    check('B1 the schedule page has eight tap-to-book classes (4 kids, 2 adult kickboxing, 2 women)', cells.length === 8, String(cells.length))
-    check('B2 the booking script and its class list are on the page', await page.evaluate(() => !!window.WhartonBooking && window.WhartonBooking.classes.length === 8))
+    check('B1 the schedule page has eighteen tap-to-book classes (the full Mon to Fri lineup)', cells.length === 18, String(cells.length))
+    check('B2 the booking script and its class list are on the page', await page.evaluate(() => !!window.WhartonBooking && window.WhartonBooking.classes.length === 18))
 
     await page.click('.sc__col[data-sc-col="Wed"] .sc__class--kids')
     await page.waitForSelector('#bookingCal .booking-cal__day--open')
@@ -107,13 +107,13 @@ try {
     const body = posts[0] || {}
     const thirdD = new Date(third)
     check('B8 one booking is sent, filed under Wharton with the exact class',
-      posts.length === 1 && body.location === 'wharton' && body.className === 'Kids Jiu-Jitsu' && body.program === 'Kids 3-6', JSON.stringify(body))
-    check('B9 the class time is the chosen Wednesday at 5:00 PM Central',
-      new RegExp(`^${ymdOf(thirdD)}T17:00:00-0[56]:00$`).test(body.trialAt || ''), body.trialAt)
+      posts.length === 1 && body.location === 'wharton' && body.className === 'Kids Jiu-Jitsu (Ages 3-6)' && body.program === 'Kids Jiu-Jitsu (Ages 3-6)', JSON.stringify(body))
+    check('B9 the class time is the chosen Wednesday at 4:45 PM Central',
+      new RegExp(`^${ymdOf(thirdD)}T16:45:00-0[56]:00$`).test(body.trialAt || ''), body.trialAt)
     check('B10 the note starts WHARTON: and names the class, day and time',
-      /^WHARTON: Kids Jiu-Jitsu, Wednesday 5:00 PM, booked from the website$/.test(body.note || ''), body.note)
+      /^WHARTON: Kids Jiu-Jitsu \(Ages 3-6\), Wednesday 4:45 PM, booked from the website$/.test(body.note || ''), body.note)
     check('B11 the visitor is shown the day, time and the Wharton address',
-      (await page.textContent('.booking-success')).includes('201 N Houston St') && (await page.textContent('.booking-success__detail')).includes('5:00 PM'))
+      (await page.textContent('.booking-success')).includes('201 N Houston St') && (await page.textContent('.booking-success__detail')).includes('4:45 PM'))
     check('B12 no Fulshear anything in the payload or the success screen', !/fulshear|katy/i.test(JSON.stringify(body) + (await page.textContent('.booking-success'))))
     check('B13 no script errors', errors.length === 0, errors.join(' | '))
     await ctx.close()
@@ -126,13 +126,13 @@ try {
     await page.waitForSelector('.booking-class-row')
     const rows = await page.$$eval('.booking-class-row', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()))
     const groups = await page.$$eval('.booking-group-title', els => els.map(e => e.textContent))
-    check('B14 the nav button opens a picker with Kids, Adults and Women', groups.join() === 'Kids,Adults,Women' && rows.length === 8, groups.join() + ' / ' + rows.length)
-    check('B15 the picker lists the real times', rows.some(r => /Tue.*5:00 PM.*Kids Jiu-Jitsu/.test(r)) && rows.some(r => /Thu.*6:00 PM.*Adult Kickboxing/.test(r)) && rows.some(r => /Fri.*6:00 PM.*Women/.test(r)), rows.join(' | '))
-    await page.click('.booking-class-row:has-text("Adult Kickboxing")')
+    check('B14 the nav button opens a picker with Kids and Adults', groups.join() === 'Kids,Adults' && rows.length === 18, groups.join() + ' / ' + rows.length)
+    check('B15 the picker lists the real times', rows.some(r => /Tue.*5:15 PM.*Kids Kickboxing/.test(r)) && rows.some(r => /Thu.*6:30 PM.*Adult BJJ/.test(r)) && rows.some(r => /Wed.*4:45 PM.*Kids Jiu-Jitsu/.test(r)), rows.join(' | '))
+    await page.click('.booking-class-row:has-text("Adult BJJ")')
     await page.waitForSelector('#bookingForm')
     await fillAndSubmit(page)
     await page.waitForSelector('.booking-success')
-    check('B16 a kickboxing booking is filed as an adult class under Wharton', posts[0]?.className === 'Adult Kickboxing' && posts[0]?.program === 'Adult BJJ' && posts[0]?.location === 'wharton' && /T18:00:00/.test(posts[0]?.trialAt || ''), JSON.stringify(posts[0]))
+    check('B16 an adult BJJ booking is filed under Wharton at 6:30 PM', posts[0]?.className === 'Adult BJJ' && posts[0]?.program === 'Adult BJJ' && posts[0]?.location === 'wharton' && /T18:30:00/.test(posts[0]?.trialAt || ''), JSON.stringify(posts[0]))
     await page.keyboard.press('Escape')
     check('B17 Escape closes the dialog', !(await page.$eval('#bookingOverlay', e => e.classList.contains('open'))))
     check('B18 no script errors', errors.length === 0, errors.join(' | '))
@@ -142,9 +142,7 @@ try {
   // ── Women's class and the other pages open the same flow ───────────────────
   {
     const { ctx, page } = await open('/programs/womens-self-defense-wharton')
-    await page.click('.sc__class--women >> nth=0')
-    await page.waitForSelector('#bookingForm')
-    check('B19 the women\'s self defense page books straight from its timetable', (await page.textContent('.booking-class-badge__name')).includes("Women's Self Defense"))
+    check('B19 the women\'s self defense page has no bookable timetable (no women\'s class is on the confirmed schedule) and offers the notify list instead', (await page.$$('.sc__class[data-book-class]')).length === 0 && /coming soon/i.test(await page.textContent('body')))
     await ctx.close()
   }
   {

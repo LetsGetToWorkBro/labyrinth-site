@@ -211,8 +211,8 @@
       "audience": "all",
       "price": "150",
       "period": "month",
-      "note": "Grand opening price",
-      "features": [],
+      "note": "For your first year, when you sign up before opening day",
+      "features": ["Lock in the $150 rate with your first month's deposit", "After February 1, 2027, the membership rate is $199/mo"],
       "featured": true
     }
   ],
