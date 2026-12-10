@@ -8,6 +8,7 @@ This file follows the llms.txt convention (https://llmstxt.org). Every fact here
 
 - **Address**: 201 N Houston St, Wharton, TX 77488
 - **Opening**: Classes start February 1, 2027
+- **Grand Opening**: Monday, February 1, 2027. One winner of a giveaway trains free for a full year ($1,800 value); founding members who sign up before opening day lock in $150/mo for their first year, then $199/mo. Details and the entry form: https://wharton.labyrinth.vision/grand-opening
 - **Phone**: (832) 400-5532
 - **Email**: info@labyrinth.vision
 - **First class**: free
@@ -54,8 +55,9 @@ This file follows the llms.txt convention (https://llmstxt.org). Every fact here
 - [Pricing](https://wharton.labyrinth.vision/pricing)
 - [Coaches](https://wharton.labyrinth.vision/coaches/)
 - [Contact and free first class](https://wharton.labyrinth.vision/contact)
+- [Grand Opening giveaway and founding member rate](https://wharton.labyrinth.vision/grand-opening)
 - [Areas served](https://wharton.labyrinth.vision/areas/): El Campo, East Bernard, Boling, Hungerford, Louise
 
 ## Part of Labyrinth BJJ
 
-Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top 1% of academies nationally on jits.gg (#39 of 7,869 as of September 24, 2026). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: https://labyrinth.vision
+Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top 1% of academies nationally on jits.gg (#36 of 7,869 as of December 7, 2026). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: https://labyrinth.vision

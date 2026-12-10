@@ -9,7 +9,7 @@ to stay away, and not one unconfirmed fact (address, class times, prices, hours,
 
 ```
 site.config.json   the ONE place every undecided fact lives, plus the live switch
-index.html ...     generated pages (home, programs/, coaches/, areas/, schedule, pricing, contact, privacy, 404)
+index.html ...     generated pages (home, programs/, coaches/, areas/, schedule, pricing, contact, grand-opening, privacy, 404)
 robots.txt  sitemap.xml  llms.txt  _headers  _redirects     generated
 style.css  programs.css  base.css   the main site's design system (copied by scripts/wharton_sync.py)
 wharton.css        everything specific to this site (hand-written)
@@ -18,6 +18,7 @@ booking.js/.css    the free-class booking calendar (hand-written; the class list
 assets/            photos and logos (webp + jpg pairs), og-wharton.jpg
 site-test.mjs      the test suite
 booking-test.mjs   drives the booking calendar in a browser with the CRM stubbed
+grand-opening-test.mjs   the Grand Opening page: gating, config-driven copy, the form, the cutoff
 ```
 
 The generator is `scripts/build_wharton.py` in the repository root. **Do not hand-edit the generated files**:
@@ -115,10 +116,49 @@ Two optional config fields shape the calendar: `closed_dates` (`[{"date": "2026-
 shown on the calendar and not bookable; nothing is assumed closed) and `first_bookable` (`"2026-11-02"`, nothing
 is offered before it, for a gym that has not opened yet). With no timetable the old enquiry form is used instead.
 
+## The Grand Opening page (`/grand-opening`)
+
+The giveaway and the founding member rate, with one form for both. It is generated like every other page and it
+is entirely driven by the `grand_opening` block in `site.config.json`:
+
+| field | what it is |
+|---|---|
+| `enabled` | `true` builds the page. It also needs `live: true` and an `opening_date`. `false` deletes the file and every link to it on the next build |
+| `event_line` | the one sentence about the event ("A community signup event: ...") |
+| `prize`, `prize_value` | what the winner gets in words ("a free year of training") and its dollar value ("1,800") |
+| `founding_price`, `regular_price` | monthly price for the first year for people who sign up before opening day, and the price after |
+
+Change the offer by editing those and running the generator; no code changes. Where it shows up: the page itself
+(with Event and FAQ structured data), the sitemap, `llms.txt`, the short links `/giveaway`, `/founding`, `/enter`
+and `/win` in `_redirects`, and a gold button on the home page's countdown (the free-class button stays beside it).
+
+**What the form does.** It posts one lead to the CRM's `book-trial` door, the same one every other form here uses,
+and nothing else exists behind it: no entries table, no payment. The note on the lead says what was asked, and that
+is how the front desk finds the people:
+
+```
+WHARTON: Grand Opening, giveaway entry, wants the founding rate ($150/mo for the first year), for a child, from /grand-opening
+```
+
+- Giveaway entries: leads whose note contains `giveaway entry` (the CRM's Leads screen, or the timeline text).
+- Rate requests: leads whose note contains `wants the founding rate`. Someone has to call them to take the first
+  month's deposit; the page tells them that is what happens.
+- A person who enters twice is one lead (the door matches on email or phone) with two timeline lines.
+- Success is shown only if the CRM replies `{"ok": true}`, as on the other forms.
+
+**It closes by itself.** Online entries and rate requests end when opening day begins (`opening_date`, midnight
+Central), written into the page as `data-closes`. A page read after that, or left open past it, shows "Online
+entries are closed" instead of a form and sends nothing; a build made after opening day starts in that state. The
+CRM door itself does not enforce the cutoff, so a determined person posting by hand could still add a lead.
+
+**Taking it down** after the event: set `"enabled": false`, run `python3 scripts/build_wharton.py`, commit. Also
+review `pricing` (the page quotes `regular_price`; the pricing page still shows the single grand opening price).
+
 ## Tests
 
 ```
 node wharton-site/booking-test.mjs
+node wharton-site/grand-opening-test.mjs
 ```
 
 ```
