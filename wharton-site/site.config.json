@@ -12,7 +12,7 @@
     "map_url": "A Google Maps (or other) link to the gym. Shown as a Get directions button.",
     "social": "Wharton-specific profile URLs. Empty ones are not shown.",
     "lastmod": "Date written into sitemap.xml. Update it when you change content.",
-    "grand_opening": "The Grand Opening page at /grand-opening: a giveaway entry and a founding member rate request, in one form. enabled true shows the page (it also needs live true and an opening_date). event_line is the one sentence about the event. prize is what the winner gets, in words ('a free year of training'); prize_value is its dollar value ('1,800'). founding_price is the monthly price, for the first year, for people who sign up before opening day; regular_price is the monthly price after that. Online entries and rate requests close when opening day begins (opening_date, Central time): the page then says so by itself. Set enabled to false, and run the generator, to take the page down: the file is deleted and the links to it go away."
+    "grand_opening": "The Grand Opening page at /grand-opening: a giveaway entry and a founding member rate request, in one form. enabled true shows the page (it also needs live true and an opening_date). event_line is the one sentence about the event. prize is what the winner gets, in words ('a free year of training'); prize_value is its dollar value ('1,800'). founding_price is the monthly price, for the first year, for people who sign up before opening day; regular_price is the monthly price after that. rules is the giveaway rules list, shown on the page (set by Tony, Dec 10, 2026: one entry per person, winner must be at the event or we draw again, no cash value, not transferable). In a rule, {opening_date}, {prize_value}, {founding_price} and {regular_price} are replaced with the values from this same block, so the rules can never carry a stale date or amount. Online entries and rate requests close when opening day begins (opening_date, Central time): the page then says so by itself. Set enabled to false, and run the generator, to take the page down: the file is deleted and the links to it go away."
   },
   "live": true,
   "site_url": "https://wharton.labyrinth.vision",
@@ -229,7 +229,14 @@
     "prize": "a free year of training",
     "prize_value": "1,800",
     "founding_price": "150",
-    "regular_price": "199"
+    "regular_price": "199",
+    "rules": [
+      "One entry per person.",
+      "Enter online on this page, or in person at the event.",
+      "Online entries close at midnight before opening day. In-person entries close when the drawing starts.",
+      "The winner is drawn live at the grand opening on {opening_date}, and must be at the event when their name is drawn. If the person drawn is not there, we draw again.",
+      "The prize is one full year of training free, a ${prize_value} value. It is one membership, has no cash value, and cannot be transferred."
+    ]
   },
   "closed_dates": [],
   "first_bookable": "2027-02-01"

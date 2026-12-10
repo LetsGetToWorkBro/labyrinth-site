@@ -664,6 +664,8 @@ html:not(.js) .faq-item__icon { display: none; }
 .go-card__big { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.28em; row-gap: 4px; font-family: var(--font-display); font-weight: 700; font-size: clamp(48px, 8vw, 88px); line-height: 1; color: var(--gold); }
 .go-card__big span { font-size: clamp(14px, 2vw, 22px); line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
 .go-card__text { margin: 0; color: var(--text-muted); line-height: 1.65; }
+.go-rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.go-rules li { padding: 14px 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-muted); line-height: 1.6; }
 .go-card__text strong { color: var(--text); }
 
 .go-checks { border: 0; padding: 0; margin: 0 0 var(--space-5); display: grid; gap: 10px; min-width: 0; }

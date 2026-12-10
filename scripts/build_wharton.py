@@ -176,8 +176,20 @@ class Site:
             return v
         prize = (g.get("prize") or "").strip()
         _need(prize, "grand_opening.prize is empty (for example 'a free year of training')")
-        return {"event_line": (g.get("event_line") or "").strip(), "prize": prize, "prize_value": dollars("prize_value"),
-                "founding_price": dollars("founding_price"), "regular_price": dollars("regular_price")}
+        pv, fp, rp = dollars("prize_value"), dollars("founding_price"), dollars("regular_price")
+        # Rules are the owner's words, but the date and amounts inside them come from the
+        # config values themselves, so a rule can never quote a stale date or prize.
+        fill = {"{opening_date}": self.opening[1], "{prize_value}": pv, "{founding_price}": fp, "{regular_price}": rp}
+        rules = []
+        for r in (g.get("rules") or []):
+            r = str(r).strip()
+            if not r:
+                continue
+            for k, v in fill.items():
+                r = r.replace(k, v)
+            rules.append(r)
+        return {"event_line": (g.get("event_line") or "").strip(), "prize": prize, "prize_value": pv,
+                "founding_price": fp, "regular_price": rp, "rules": rules}
 
     @property
     def schedule(self):
@@ -2406,6 +2418,18 @@ def page_grand_opening(S):
     closed_text = ("Online entries and founding rate requests closed when opening day began. Your first class is still free: "
                    "pick a class on the schedule, or call %s." % S.phone)
 
+    rules_block = ""
+    if G["rules"]:
+        items = "".join('<li>%s</li>' % esc(r) for r in G["rules"])
+        rules_block = """
+<section class="prog-section">
+  <div class="container container--narrow">
+""" + section_head('The rules', 'GIVEAWAY RULES') + f"""
+    <ul class="go-rules">{items}</ul>
+  </div>
+</section>
+"""
+
     p.body = crumbs_html([("/", "Home"), (None, "Grand Opening")]) + f"""
 <header class="prog-hero">
   <div class="container">
@@ -2498,6 +2522,7 @@ def page_grand_opening(S):
   </div>
 </section>
 
+{rules_block}
 {faq_html(faqs, 'Questions', 'ABOUT THE GRAND OPENING')}
 """ + close_block("SEE YOU ON OPENING DAY", "Meet the coaches, try a class, and bring your family. Your first class is free.", cta_label="See the Schedule", href="/schedule", S=S)
     return p

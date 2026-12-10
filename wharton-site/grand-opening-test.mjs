@@ -79,6 +79,10 @@ const FACTS = ['Monday, February 1, 2027', '201 N Houston St, Wharton, TX 77488'
   'After February 1, the rate is $199/mo', 'When this window closes, it closes for good', 'Reply STOP']
 const missing = FACTS.filter(f => !text.toLowerCase().includes(f.toLowerCase()))
 check('GO7 the page carries the offer exactly as the flyer states it', missing.length === 0, missing.join(' | '))
+const RULES = ['One entry per person', 'in person at the event', 'Online entries close at midnight before opening day',
+  'must be at the event when their name is drawn', 'we draw again', 'no cash value', 'cannot be transferred']
+const rulesMissing = RULES.filter(f => !text.toLowerCase().includes(f.toLowerCase()))
+check('GO7b the page carries the giveaway rules Tony set (Dec 10, 2026)', rulesMissing.length === 0, rulesMissing.join(' | '))
 const t2 = strip(read(other, 'grand-opening.html'))
 check('GO8 change the config and the page follows (prize, value, both prices, event line, and no leftovers of the old numbers)',
   /Win a free six months/i.test(t2) && /\$900 value/.test(t2) && /\$175/.test(t2) && /\/mo for your first year/.test(t2) && /the rate is \$225\/mo/.test(t2) && /Doors open all day\./.test(t2) &&
