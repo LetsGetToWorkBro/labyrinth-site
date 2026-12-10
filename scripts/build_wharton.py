@@ -152,6 +152,34 @@ class Site:
         return t.strftime("%Y-%m-%dT%H:%M:%S") + off[:3] + ":" + off[3:]
 
     @property
+    def opening_weekday(self):
+        """'Monday' for opening_date 2027-02-01, or '' when there is no usable date."""
+        try:
+            return datetime.date.fromisoformat((self.cfg.get("opening_date") or "").strip()).strftime("%A")
+        except ValueError:
+            return ""
+
+    @property
+    def grand_opening(self):
+        """The facts behind /grand-opening (the giveaway and the founding member rate), or None.
+
+        Needs live, "enabled": true and an opening date, because "before opening day" means nothing without one.
+        Everything the page says about the offer comes from here, so changing the offer is a config edit.
+        """
+        g = self.cfg.get("grand_opening") or {}
+        if not self.live or g.get("enabled") is not True or not self.opening:
+            return None
+
+        def dollars(key):
+            v = str(g.get(key, "")).strip().lstrip("$")
+            _need(re.fullmatch(r"\d[\d,]*(\.\d\d)?", v), "grand_opening.%s %r is not a dollar amount like 150 or 1,800" % (key, g.get(key)))
+            return v
+        prize = (g.get("prize") or "").strip()
+        _need(prize, "grand_opening.prize is empty (for example 'a free year of training')")
+        return {"event_line": (g.get("event_line") or "").strip(), "prize": prize, "prize_value": dollars("prize_value"),
+                "founding_price": dollars("founding_price"), "regular_price": dollars("regular_price")}
+
+    @property
     def schedule(self):
         return normalise_schedule(self.cfg.get("schedule") or []) if self.live else []
 
@@ -243,6 +271,8 @@ class Site:
             w.append("live is true but map_url is empty: no directions button")
         if not (self.cfg.get("opening_date") or "").strip():
             w.append("live is true but opening_date is empty: no opening line")
+        if (self.cfg.get("grand_opening") or {}).get("enabled") is True and not self.grand_opening:
+            w.append("grand_opening.enabled is true but there is no opening_date: the /grand-opening page is not built")
         raw = (self.cfg.get("joe_photo") or "").strip()
         if raw and not os.path.exists(os.path.join(SRC, raw.lstrip("/"))):
             w.append("joe_photo is %s but that file does not exist: the monogram card will be used" % raw)
@@ -1011,6 +1041,10 @@ def countdown_block(S):
         price = '<p class="countdown__sub">Your first class is free</p>'
     cta = ('<a href="/schedule#book" class="btn btn--gold countdown__btn" data-book-trial>Book Your Free First Class</a>' if S.bookable
            else '<a href="#free-class" class="btn btn--gold countdown__btn">Get Your Free First Class</a>')
+    if S.grand_opening:      # the giveaway and the founding rate lead; the free class stays one tap away
+        cta = ('<div class="prog-hero__cta" style="justify-content:center">'
+               '<a href="/grand-opening" class="btn btn--gold countdown__btn">Enter the Giveaway &amp; Lock In $%s/mo</a>%s</div>'
+               % (S.grand_opening["founding_price"], cta.replace("btn btn--gold", "btn btn--ghost")))
     units = "".join(f'<div class="countdown__unit"><span class="countdown__num" data-cd="{k}">--</span><span class="countdown__lbl">{l}</span></div>'
                     for k, l in (("d", "Days"), ("h", "Hours"), ("m", "Minutes"), ("s", "Seconds")))
     return f"""<section class="countdown" id="opening" data-countdown="{S.opening_target}">
@@ -2296,6 +2330,163 @@ def page_contact(S):
     return p
 
 
+# ── Grand Opening: the giveaway and the founding member rate ─────────────────
+
+def page_grand_opening(S):
+    """/grand-opening. One form that does two things, both of which land in the CRM as an ordinary lead
+    (book-trial), tagged in the note: a giveaway entry and/or a request to lock in the founding rate.
+    Behaviour is in app.js (form[data-wharton-giveaway]). Online entries close when opening day begins."""
+    G = S.grand_opening
+    trail = [("/grand-opening", "Grand Opening")]
+    d = datetime.date.fromisoformat(S.cfg["opening_date"].strip())
+    date_long, weekday = S.opening[1], S.opening_weekday
+    date_short = "%s %d, %d" % (d.strftime("%b"), d.day, d.year)
+    where = S.address_oneline()
+    fp, rp, pv = G["founding_price"], G["regular_price"], G["prize_value"]
+    closed_now = S.opening[0] != "future"
+    rate_label = "$%s/mo for the first year" % fp
+
+    title = "Grand Opening Giveaway & Founding Rate | Labyrinth BJJ Wharton"
+    desc = ("Win %s and lock in $%s/mo for your first year at the Labyrinth BJJ Wharton Grand Opening on %s." % (G["prize"], fp, date_long))
+    p = Page("/grand-opening", "grand-opening.html", title, desc, og_title="Grand Opening Giveaway & Founding Rate: Labyrinth BJJ Wharton",
+             crumbs=trail, priority="0.8", changefreq="weekly")
+
+    faqs = [
+        ("When is the Grand Opening?",
+         "%s, %s, at %s.%s" % (weekday, date_long, where, (" " + G["event_line"]) if G["event_line"] else "")),
+        ("How does the giveaway work?",
+         "One lucky winner trains free for a full year, a $%s value. Enter on this page or in person. The winner is drawn live at the event." % pv),
+        ("How do I lock in the founding member rate?",
+         "Sign up before opening day and lock in $%s/mo for a full year with just your first month's deposit. After %s %d, the rate is $%s/mo. "
+         "Use the form on this page or call %s, and we will be in touch about your first month's deposit." % (fp, d.strftime("%B"), d.day, rp, S.phone)),
+        ("Do I have to enter online?", "No. You can also enter in person at the event."),
+        ("Is the first class still free?", "Yes. Your first class is free, whether or not you enter or take the founding rate."),
+    ]
+    event = {"@context": "https://schema.org", "@type": "Event", "name": "Labyrinth BJJ Wharton Grand Opening",
+             "startDate": d.isoformat(), "eventStatus": "https://schema.org/EventScheduled",
+             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+             "description": G["event_line"] or "Grand Opening of Labyrinth BJJ Wharton.",
+             "location": {"@type": "Place", "name": SITE_NAME, "address": {
+                 "@type": "PostalAddress", "streetAddress": S.street, "addressLocality": S.cfg["address"].get("city", "Wharton"),
+                 "addressRegion": S.cfg["address"].get("state", "TX"), "postalCode": (S.cfg["address"].get("zip") or "").strip(),
+                 "addressCountry": "US"}},
+             "organizer": {"@id": S.url + "/#business"}}
+    p.schema = [breadcrumb_schema(S, trail), event, faq_schema(faqs)]
+
+    # What the visitor is told after sending, by what they chose. All the copy lives here, not in app.js.
+    messages = {
+        "enter": {"title": "You are entered!",
+                  "text": "The winner is drawn live at the Grand Opening on %s. Good luck, and thank you for entering." % date_long},
+        "rate": {"title": "We have your request.",
+                 "text": "We will be in touch to lock in $%s/mo for your first year with your first month's deposit, before opening day. "
+                         "Rather talk now? Call %s." % (fp, S.phone)},
+        "both": {"title": "You are entered, and we have your request.",
+                 "text": "The winner is drawn live at the Grand Opening on %s. We will also be in touch to lock in $%s/mo for your first year "
+                         "with your first month's deposit, before opening day. Rather talk now? Call %s." % (date_long, fp, S.phone)},
+    }
+    opts = "".join('<option value="%s">%s</option>' % (v, esc(t)) for v, t in WHO_OPTIONS)
+    # no "}}" in the attribute: the test suite reads that as a template leak, and JSON does not mind the space
+    msg_attr = esc(json.dumps(messages, ensure_ascii=False).replace("}}", "} }"))
+    closed_text = ("Online entries and founding rate requests closed when opening day began. Your first class is still free: "
+                   "pick a class on the schedule, or call %s." % S.phone)
+
+    p.body = crumbs_html([("/", "Home"), (None, "Grand Opening")]) + f"""
+<header class="prog-hero">
+  <div class="container">
+    <p class="section-label">Grand opening</p>
+    <h1 class="prog-hero__title">Grand Opening Giveaway &amp; Founding Rate</h1>
+    <p class="prog-hero__lead">{esc(weekday)}, {esc(date_long)}, at {esc(where)}.{(" " + esc(G["event_line"])) if G["event_line"] else ""}</p>
+    <div class="prog-hero__cta">
+      <a href="#enter" class="btn btn--gold">Enter &amp; Lock In My Rate</a>
+      <a href="/schedule" class="btn btn--ghost">See the Schedule</a>
+    </div>
+    <div class="prog-facts">
+      <div class="prog-fact"><div class="prog-fact__label">Opening day</div><div class="prog-fact__value">{esc(date_short)}</div></div>
+      <div class="prog-fact"><div class="prog-fact__label">Giveaway</div><div class="prog-fact__value"><em>${esc(pv)}</em> value</div></div>
+      <div class="prog-fact"><div class="prog-fact__label">Founding rate</div><div class="prog-fact__value"><em>${esc(fp)}</em>/mo</div></div>
+      <div class="prog-fact"><div class="prog-fact__label">First class</div><div class="prog-fact__value"><em>Free</em></div></div>
+    </div>
+  </div>
+</header>
+
+<section class="prog-section">
+  <div class="container">
+    <div class="go-offers">
+      <article class="go-card fade-in">
+        <p class="go-card__kick">Grand Opening Giveaway</p>
+        <h2 class="go-card__title">Win {esc(G["prize"])}</h2>
+        <p class="go-card__big">${esc(pv)} <span>value</span></p>
+        <p class="go-card__text">One lucky winner trains free for a full year, a <strong>${esc(pv)} value</strong>. Enter below or in person. The winner is drawn live at the event.</p>
+      </article>
+      <article class="go-card go-card--gold fade-in">
+        <p class="go-card__kick">Founding Member Special &middot; Once in a lifetime rate</p>
+        <h2 class="go-card__title">Lock in your rate</h2>
+        <p class="go-card__big">${esc(fp)}<span>/mo for your first year</span></p>
+        <p class="go-card__text">Sign up <strong>before opening day</strong> and lock in ${esc(fp)}/mo for a full year with just your <strong>first month's deposit</strong>. After {esc(d.strftime("%B"))} {d.day}, the rate is <strong>${esc(rp)}/mo</strong>. When this window closes, it closes for good.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="prog-section prog-section--surface" id="enter-section">
+  <div class="container container--narrow">
+{section_head('Enter', 'ENTER &amp; LOCK IN YOUR RATE', 'One form does both. Pick what you want. Online entries and rate requests close when opening day begins, and you can also enter in person at the event.')}
+    <div class="trial-form go-form" id="enter" data-closes="{esc(S.opening_target)}">
+      <form class="w-form" data-wharton-giveaway data-rate-label="{esc(rate_label)}" data-messages="{msg_attr}"{" hidden" if closed_now else ""} novalidate>
+        <fieldset class="go-checks">
+          <legend>What would you like?</legend>
+          <label class="go-check"><input type="checkbox" name="enter" checked><span><strong>Enter me in the giveaway</strong><small>Win {esc(G["prize"])}, a ${esc(pv)} value.</small></span></label>
+          <label class="go-check"><input type="checkbox" name="rate" checked><span><strong>Lock in the founding rate</strong><small>${esc(fp)}/mo for my first year, with my first month's deposit before opening day.</small></span></label>
+          <p class="go-pick-error" role="alert" hidden>Choose at least one.</p>
+        </fieldset>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="go-name">Name</label>
+            <input type="text" id="go-name" name="name" placeholder="Your name" autocomplete="name" required>
+          </div>
+          <div class="form-group">
+            <label for="go-email">Email</label>
+            <input type="email" id="go-email" name="email" placeholder="you@email.com" autocomplete="email" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="go-phone">Phone (optional)</label>
+            <input type="tel" id="go-phone" name="phone" placeholder="(281) 555-0000" autocomplete="tel">
+          </div>
+          <div class="form-group">
+            <label for="go-who">Who would be training?</label>
+            <select id="go-who" name="who">{opts}</select>
+          </div>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="go-company">Leave this field empty</label>
+          <input type="text" id="go-company" name="company" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="w-form__consent">We will email you, and text you if you add a phone number, about the giveaway, your founding rate and your free first class. Reply STOP to any text to opt out.</p>
+        <button type="submit" class="btn btn--gold w-form__submit">Count Me In</button>
+        <p class="w-form__error" role="alert" hidden>Sorry, we could not send that. Please call us on {S.phone} or email {S.email} and we will sort out your entry.</p>
+      </form>
+      <div class="go-closed"{"" if closed_now else " hidden"}>
+        <h3 class="go-closed__title">Online entries are closed</h3>
+        <p>{esc(closed_text)}</p>
+        <a href="/schedule" class="btn btn--gold">See the Schedule</a>
+      </div>
+      <noscript><p class="w-form__noscript">This form needs JavaScript. Please call {S.phone} or email {S.email} instead.</p></noscript>
+      <div class="form-success" role="status" tabindex="-1">
+        <div class="form-success__icon" aria-hidden="true">&#129355;</div>
+        <h3 class="form-success__title"></h3>
+        <p class="form-success__text"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{faq_html(faqs, 'Questions', 'ABOUT THE GRAND OPENING')}
+""" + close_block("SEE YOU ON OPENING DAY", "Meet the coaches, try a class, and bring your family. Your first class is free.", cta_label="See the Schedule", href="/schedule", S=S)
+    return p
+
+
 # ── Area pages ───────────────────────────────────────────────────────────────
 
 AREAS = [
@@ -2822,7 +3013,12 @@ def redirects_file(S):
 /location             /contact                    301
 /faq                  /#faq                       301
 /privacy              /privacy-policy             301
-"""
+""" + ("""# The Grand Opening page: short links for the flyer and for word of mouth.
+/giveaway             /grand-opening              301
+/founding             /grand-opening              301
+/enter                /grand-opening              301
+/win                  /grand-opening              301
+""" if S.grand_opening else "")
 
 
 def llms_txt(S):
@@ -2864,6 +3060,11 @@ Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the to
     op = opening_line(S)
     if op:
         out.append("- **Opening**: " + op)
+    go = S.grand_opening
+    if go:
+        out.append("- **Grand Opening**: %s, %s. One winner of a giveaway trains free for a full year ($%s value); founding members who sign up "
+                   "before opening day lock in $%s/mo for their first year, then $%s/mo. Details and the entry form: %s/grand-opening"
+                   % (S.opening_weekday, S.opening[1], go["prize_value"], go["founding_price"], go["regular_price"], S.url))
     out += [f"- **Phone**: {S.phone}", f"- **Email**: {S.email}", "- **First class**: free",
             "- **Programs**: kids jiu-jitsu, women's self defense jiu-jitsu, adult kickboxing (Tuesday and Thursday), adult jiu-jitsu (adult jiu-jitsu coming soon)",
             "- **Lead instructor**: Joe Herrera, brown belt under Prof. Anthony Curry and a certified Full Instructor in kickboxing and Jeet Kune Do concepts"]
@@ -2888,6 +3089,7 @@ Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the to
             f"- [Programs]({S.url}/programs/)", f"- [Kids jiu-jitsu]({S.url}/programs/kids-bjj-wharton)",
             f"- [Women's self defense]({S.url}/programs/womens-self-defense-wharton)", f"- [Adult jiu-jitsu]({S.url}/programs/adult-bjj-wharton)", f"- [Schedule]({S.url}/schedule)", f"- [Pricing]({S.url}/pricing)",
             f"- [Coaches]({S.url}/coaches/)", f"- [Contact and free first class]({S.url}/contact)",
+            *([f"- [Grand Opening giveaway and founding member rate]({S.url}/grand-opening)"] if S.grand_opening else []),
             f"- [Areas served]({S.url}/areas/): El Campo, East Bernard, Boling, Hungerford, Louise",
             "", "## Part of Labyrinth BJJ", "",
             f"Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top {j.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{j.NATIONAL_RANK} of {j.NATIONAL_OF:,} as of {j.AS_OF}). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: {PARENT_URL}", ""]
@@ -2899,6 +3101,8 @@ Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the to
 def all_pages(S):
     pages = [page_home(S), page_programs_hub(S), page_kids(S), page_womens(S), page_adult(S), page_coaches(S), page_joe(S),
              page_schedule(S), page_pricing(S), page_contact(S), page_areas_hub(S)]
+    if S.grand_opening:
+        pages.append(page_grand_opening(S))
     pages += [page_area(S, a) for a in AREAS]
     return pages
 
@@ -2917,6 +3121,10 @@ def build(cfg, outdir, quiet=False):
             f.write(text)
         written.append(rel)
     put("privacy-policy.html", page_privacy(S))
+    if not S.grand_opening:                      # switched off (or live went false): do not leave the old page behind
+        stale = os.path.join(outdir, "grand-opening.html")
+        if os.path.exists(stale):
+            os.remove(stale)
     put("404.html", NOT_FOUND)
     put("robots.txt", robots_txt(S))
     put("llms.txt", llms_txt(S))
