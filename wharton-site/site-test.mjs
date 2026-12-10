@@ -303,40 +303,41 @@ await linkCheck('live', dirLive)
   // The committed config, as the owner has it
   const real = committedCfg.schedule
   const find = (cls, day) => real.filter(r => r.class === cls && r.day === day)
-  check('K5 the committed schedule is exactly Joe\'s (adult kickboxing Tue/Thu 6 to 7 PM is checked in K8): kids jiu-jitsu Tue/Wed/Thu/Fri at 5 to 6 PM (no kids kickboxing), adult kickboxing Tue/Thu and women\'s self defense Wed/Fri 6 to 7 PM',
-    real.length === 8 && !real.some(r => /Kids Kickboxing/.test(r.class)) &&
-    ['Tuesday', 'Wednesday', 'Thursday', 'Friday'].every(d => find('Kids Jiu-Jitsu', d).length === 1) &&
-    real.filter(r => r.class.startsWith('Kids')).every(r => r.start === '17:00' && r.end === '18:00') &&
-    find("Women's Self Defense Jiu-Jitsu", 'Friday')[0].start === '18:00' && find("Women's Self Defense Jiu-Jitsu", 'Friday')[0].end === '19:00' && find("Women's Self Defense Jiu-Jitsu", 'Monday').length === 0 &&
-    find("Women's Self Defense Jiu-Jitsu", 'Wednesday')[0].start === '18:00' && committedCfg.kids_ages === '', JSON.stringify(real).slice(0, 200))
+  check('K5 the committed schedule is exactly Tony\'s (set Dec 10, 2026, matching the grand opening flyer): 18 classes, Mon to Fri evenings: kids jiu-jitsu ages 3-6 (Mon/Wed) and 7-12 (Mon/Wed/Fri), teens 13-15 (Mon/Wed/Fri), kids kickboxing and adult BJJ on Tue/Thu',
+    real.length === 18 &&
+    find('Kids Jiu-Jitsu (Ages 3-6)', 'Monday').length === 1 && find('Kids Jiu-Jitsu (Ages 3-6)', 'Wednesday').length === 1 && find('Kids Jiu-Jitsu (Ages 3-6)', 'Friday').length === 0 &&
+    ['Monday', 'Wednesday', 'Friday'].every(d => find('Kids Jiu-Jitsu (Ages 7-12)', d).length === 2 && find('Teens Jiu-Jitsu (Ages 13-15)', d).length === 2) &&
+    ['Tuesday', 'Thursday'].every(d => find('Kids Kickboxing', d).length === 1 && find('Adult BJJ', d).length === 1) &&
+    find('Kids Jiu-Jitsu (Ages 3-6)', 'Monday')[0].start === '16:45' && find('Kids Kickboxing', 'Tuesday')[0].start === '17:15' &&
+    find('Adult BJJ', 'Tuesday')[0].start === '18:30' && find('Adult BJJ', 'Tuesday')[0].end === '19:30' &&
+    !real.some(r => /Women|Adult Kickboxing/.test(r.class)), JSON.stringify(real).slice(0, 200))
   const times = new Set(htmlFiles(dirReal).flatMap(f => [...strip(read(dirReal, f)).matchAll(/\b\d{1,2}:\d{2}\s?(?:AM|PM)\b/g)].map(m => m[0])).concat([...read(dirReal, 'llms.txt').matchAll(/\b\d{1,2}:\d{2}\s?(?:AM|PM)\b/g)].map(m => m[0])))
-  check('K6 the only clock times anywhere on the real site are the class times (5 to 7 PM) and the 4 to 8 PM opening hours (nothing invented)', [...times].every(t => /^[45678]:00 PM$/.test(t)) && times.size === 5, [...times].join(', '))
+  check('K6 the only clock times anywhere on the real site are the class times and the opening hours, all between 4:45 PM and 7:30 PM (nothing invented)', [...times].every(t => /^(4:45|5:15|6:15|6:30|7:30) PM$/.test(t)) && times.size === 5, [...times].join(', '))
   const rs = htmlFiles(dirReal).filter(f => f !== 'privacy-policy.html').map(f => f + strip(read(dirReal, f))).join(' ')
-  check('K7 the real site: no kids age range is claimed anywhere', !/ages? (3|4|5|6|7|8|9|10|11|12)\b|aged \d|(\d) to (\d+) years/i.test(rs))
+  const ranges = [...rs.matchAll(/ages? (\d+)[^\d]{1,3}(\d+)/gi)].map(m => m[1] + '-' + m[2])
+  check('K7 the real site: the only age ranges claimed are the confirmed bands (3-6, 7-12, 13-15)', ranges.length > 0 && ranges.every(r => ['3-6', '7-12', '13-15'].includes(r)), [...new Set(ranges)].join(', '))
   const adultReal = strip(read(dirReal, 'programs/adult-bjj-wharton.html'))
-  check('K8 the real site: adult jiu-jitsu says its times are coming soon, does not borrow the women\'s class, and shows adult kickboxing Tue/Thu 6 to 7 PM',
-    /Adult class times coming soon/.test(adultReal) && !/Women's Self Defense Jiu-Jitsu/.test(adultReal.replace(/Women's Self Defense/g, '')) && /Adult Kickboxing/.test(adultReal) && /6:00 PM to 7:00 PM/.test(adultReal) && !/Adult Jiu-Jitsu\b.{0,40}6:00 PM/.test(adultReal))
+  check('K8 the real site: adult BJJ runs Tuesday and Thursday, 6:30 to 7:30 PM, with no adult kickboxing and no coming-soon claim for adult times',
+    /Adult BJJ/.test(adultReal) && /Tuesday/.test(adultReal) && /Thursday/.test(adultReal) && /6:30 PM to 7:30 PM/.test(adultReal) && !/Adult Kickboxing/i.test(adultReal) && !/Adult class times coming soon/.test(adultReal))
   const kidsReal = strip(read(dirReal, 'programs/kids-bjj-wharton.html'))
-  check('K9 the real site: the kids page is jiu-jitsu only, Tuesday to Friday 5 to 6 PM, with no kickboxing',
-    /Kids Jiu-Jitsu: Tuesday, Wednesday, Thursday, Friday/.test(kidsReal) && !/kids?\s+(and adult\s+)?kickbox/i.test(kidsReal) && /5:00 PM to 6:00 PM/.test(kidsReal))
+  check('K9 the real site: the kids page carries kids jiu-jitsu in both age bands and kids kickboxing, on the confirmed days',
+    /Kids Jiu-Jitsu \(Ages 3-6\): Monday, Wednesday/.test(kidsReal) && /Kids Jiu-Jitsu \(Ages 7-12\): Monday, Wednesday, Friday/.test(kidsReal) && /Kids Kickboxing: Tuesday, Thursday/.test(kidsReal) && /5:15 PM/.test(kidsReal) && !/Adult Kickboxing/i.test(kidsReal))
   const wom = strip(read(dirReal, 'programs/womens-self-defense-wharton.html'))
-  check('K10 the women\'s self defense page exists with Wednesday and Friday, 6:00 to 7:00 PM, and is linked from nav-level pages and the footer',
-    /Friday/.test(wom) && /Wednesday/.test(wom) && !/Monday/.test(wom) && /6:00 PM to 7:00 PM/.test(wom) &&
-    htmlFiles(dirReal).filter(f => !['404.html', 'privacy-policy.html'].includes(f)).every(f => /href="\/programs\/womens-self-defense-wharton"/.test(read(dirReal, f))))
-  const kick = ['index.html', 'programs/index.html', 'programs/adult-bjj-wharton.html', 'llms.txt'].every(f => /kickboxing/i.test(read(dirReal, f)))
-  const kickSoon = ['index.html', 'programs/index.html', 'llms.txt'].every(f => /kickboxing/i.test(read(dirCommitted, f)))
-  const noKidsKb = htmlFiles(dirReal).concat(['llms.txt']).every(f => !/kids?\s+(and adult\s+)?kickbox/i.test(strip(read(dirReal, f))))
-  check('K11 adult kickboxing is named wherever programs are listed (home, programs, adult page, llms.txt), live and coming soon, and no page mentions kids kickboxing',
-    kick && kickSoon && noKidsKb && /"Kickboxing"/.test(read(dirCommitted, 'index.html')))
+  check('K10 the women\'s self defense page exists and offers the notify list, but has no bookable timetable and claims no class days (no women\'s class is on the confirmed schedule)',
+    /coming soon/i.test(wom) && !/data-book-class/.test(read(dirReal, 'programs/womens-self-defense-wharton.html')) && !/Wednesday and Friday/.test(wom))
+  const kbNamed = ['index.html', 'programs/index.html', 'programs/kids-bjj-wharton.html', 'llms.txt'].every(f => /kids kickboxing/i.test(read(dirReal, f)))
+  const noAdultKb = htmlFiles(dirReal).concat(['llms.txt']).every(f => !/adult kickboxing/i.test(read(dirReal, f)))
+  check('K11 kids kickboxing is named wherever programs are listed (home, programs, kids page, llms.txt), and no page claims adult kickboxing',
+    kbNamed && noAdultKb)
   const smReal = read(dirReal, 'sitemap.xml')
   check('K12 the sitemap lists the women\'s page and the kids page', /programs\/womens-self-defense-wharton</.test(smReal) && /programs\/kids-bjj-wharton</.test(smReal))
   const metas = htmlFiles(dirReal).map(f => (read(dirReal, f).match(/<meta name="description" content="([^"]*)"/) || [])[1] || '').join(' ')
-  check('K13 no meta description, OG text or JSON-LD still says "kids and teens"', !/teen/i.test(metas) && !/teen/i.test(htmlFiles(dirReal).filter(f => f !== 'privacy-policy.html').map(f => read(dirReal, f)).join(' ')) && !/teen/i.test(read(dirReal, 'llms.txt')))
+  check('K13 meta descriptions and llms.txt name the real programs (kids and teens jiu-jitsu, kids kickboxing, adult BJJ) and never adult kickboxing', /teens/i.test(metas) && /kids kickboxing/i.test(read(dirReal, 'llms.txt')) && !/adult kickboxing/i.test(metas) && !/adult kickboxing/i.test(read(dirReal, 'llms.txt')))
   const og = read(join(REPO, 'scripts'), 'og-wharton.html')
-  check('K14 the OG image text does not mention teens', !/teen/i.test(og))
+  check('K14 the OG image text names teens and not women\'s self defense', /Teens/.test(og) && !/Self Defense/.test(og))
   const home = strip(read(dirReal, 'index.html'))
-  check('K15 the real home page: the single grand opening membership price, the address, and the owner\'s opening date and hours (Feb 1 2027, 4 to 8 PM Tue to Fri) and nothing else',
-    /Grand Opening Membership/.test(home) && /\$150/.test(home) && /201 N Houston St/.test(home) && /February 1, 2027/.test(home) && /4:00 PM to 8:00 PM/.test(strip(read(dirReal, 'contact.html'))) && !/Now open in Wharton/.test(home))
+  check('K15 the real home page: the grand opening membership price, the address, and the owner\'s opening date and hours (Feb 1 2027, 4:45 to 7:30 PM Mon to Fri) and nothing else',
+    /Grand Opening Membership/.test(home) && /\$150/.test(home) && /201 N Houston St/.test(home) && /February 1, 2027/.test(home) && /4:45 PM to 7:30 PM/.test(strip(read(dirReal, 'contact.html'))) && !/Now open in Wharton/.test(home))
   const cdHtml = read(dirReal, 'index.html')
   check('K16 the home page has the big countdown to 1 Feb 2027 (start of the day, Central) with its four clock units, and the booking calendar will not sell a class before that day',
     /data-countdown="2027-02-01T00:00:00-06:00"/.test(cdHtml) && ['d', 'h', 'm', 's'].every(k => cdHtml.includes('data-cd="' + k + '"')) && /"firstBookable": "2027-02-01"/.test(cdHtml))
@@ -350,7 +351,7 @@ await linkCheck('live', dirLive)
     [/lorem|ipsum/i, 'lorem ipsum'],
     [/\bundefined\b|\bNaN\b|\[object |\{\{|\}\}/, 'a template leak'],
     [/\bTBD\b|\bTODO\b|\bFIXME\b/, 'a to-do marker'],
-    [/\bteens?\b|\bteenagers?\b|13 to 17|ages 7 to 12|ages 3 to 6/i, 'a teens or other-age program claim (no kids age range has been given for Wharton)'],
+    [/adult kickboxing/i, 'an adult kickboxing claim (kickboxing at Wharton is a kids class; the adult class is Adult BJJ)'],
     [/perplexity\.ai|created with perplexity|name="generator"/i, 'Perplexity attribution'],
     [/halloween|data-season|season\.css|pink october|rolling for ribbons|hyrox|ribbon/i, 'seasonal or promotional content'],
     [/live ?stream|member portal|pre-?order|apple tv|cornerman/i, 'stream, portal or pre-order content'],

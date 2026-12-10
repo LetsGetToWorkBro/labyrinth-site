@@ -1,6 +1,6 @@
 # Labyrinth BJJ Wharton
 
-> Jiu-jitsu and kickboxing gym in Wharton, Texas, part of Labyrinth BJJ. Kids jiu-jitsu, adult kickboxing, women's self defense jiu-jitsu, adult jiu-jitsu (coming soon). Lead instructor: Joe Herrera, a brown belt under Prof. Anthony Curry. The first class is free.
+> Jiu-jitsu and kickboxing gym in Wharton, Texas, part of Labyrinth BJJ. Kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu. Lead instructor: Joe Herrera, a brown belt under Prof. Anthony Curry. The first class is free.
 
 This file follows the llms.txt convention (https://llmstxt.org). Every fact here is also on the pages linked beneath it; if the two ever disagree, the page is right and this file is stale.
 
@@ -12,7 +12,7 @@ This file follows the llms.txt convention (https://llmstxt.org). Every fact here
 - **Phone**: (832) 400-5532
 - **Email**: info@labyrinth.vision
 - **First class**: free
-- **Programs**: kids jiu-jitsu, women's self defense jiu-jitsu, adult kickboxing (Tuesday and Thursday), adult jiu-jitsu (adult jiu-jitsu coming soon)
+- **Programs**: kids jiu-jitsu (ages 3 to 6 and 7 to 12), teens jiu-jitsu (ages 13 to 15), kids kickboxing, adult jiu-jitsu
 - **Lead instructor**: Joe Herrera, brown belt under Prof. Anthony Curry and a certified Full Instructor in kickboxing and Jeet Kune Do concepts
 - **Map**: https://www.google.com/maps/search/?api=1&query=201+N+Houston+St+Wharton+TX+77488
 
@@ -43,7 +43,7 @@ This file follows the llms.txt convention (https://llmstxt.org). Every fact here
 
 ## Pricing
 
-- Grand Opening Membership: $150/mo. Grand opening price
+- Grand Opening Membership: $150/mo. For your first year, when you sign up before opening day
 
 ## Pages
 
