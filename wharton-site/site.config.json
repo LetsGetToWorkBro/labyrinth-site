@@ -15,7 +15,7 @@
   },
   "live": true,
   "site_url": "https://wharton.labyrinth.vision",
-  "lastmod": "2026-10-07",
+  "lastmod": "2026-12-10",
   "phone": "(832) 400-5532",
   "phone_tel": "+18324005532",
   "email": "info@labyrinth.vision",
@@ -30,86 +30,177 @@
   "hours": [
     {
       "days": [
+        "Monday",
         "Tuesday",
         "Wednesday",
         "Thursday",
         "Friday"
       ],
-      "opens": "16:00",
-      "closes": "20:00"
+      "opens": "16:45",
+      "closes": "19:30"
     }
   ],
   "schedule": [
     {
-      "day": "Wednesday",
-      "start": "17:00",
-      "class": "Kids Jiu-Jitsu",
+      "day": "Monday",
+      "start": "16:45",
+      "end": "17:15",
+      "class": "Kids Jiu-Jitsu (Ages 3-6)",
       "type": "",
       "audience": "kids",
-      "note": "",
-      "end": "18:00"
+      "note": ""
+    },
+    {
+      "day": "Monday",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Kids Jiu-Jitsu (Ages 7-12)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Monday",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Teens Jiu-Jitsu (Ages 13-15)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Monday",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Kids Jiu-Jitsu (Ages 7-12)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Monday",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Teens Jiu-Jitsu (Ages 13-15)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Wednesday",
+      "start": "16:45",
+      "end": "17:15",
+      "class": "Kids Jiu-Jitsu (Ages 3-6)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Wednesday",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Kids Jiu-Jitsu (Ages 7-12)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Wednesday",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Teens Jiu-Jitsu (Ages 13-15)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Wednesday",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Kids Jiu-Jitsu (Ages 7-12)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Wednesday",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Teens Jiu-Jitsu (Ages 13-15)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
     },
     {
       "day": "Friday",
-      "start": "17:00",
-      "class": "Kids Jiu-Jitsu",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Kids Jiu-Jitsu (Ages 7-12)",
       "type": "",
       "audience": "kids",
-      "note": "",
-      "end": "18:00"
+      "note": ""
     },
     {
-      "day": "Wednesday",
-      "start": "18:00",
-      "end": "19:00",
-      "class": "Women's Self Defense Jiu-Jitsu",
+      "day": "Friday",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Teens Jiu-Jitsu (Ages 13-15)",
       "type": "",
-      "audience": "women",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Friday",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Kids Jiu-Jitsu (Ages 7-12)",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Friday",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Teens Jiu-Jitsu (Ages 13-15)",
+      "type": "",
+      "audience": "kids",
       "note": ""
     },
     {
       "day": "Tuesday",
-      "start": "18:00",
-      "end": "19:00",
-      "class": "Adult Kickboxing",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Kids Kickboxing",
+      "type": "",
+      "audience": "kids",
+      "note": ""
+    },
+    {
+      "day": "Tuesday",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Adult BJJ",
       "type": "",
       "audience": "adult",
       "note": ""
     },
     {
       "day": "Thursday",
-      "start": "18:00",
-      "end": "19:00",
-      "class": "Adult Kickboxing",
-      "type": "",
-      "audience": "adult",
-      "note": ""
-    },
-    {
-      "day": "Friday",
-      "start": "18:00",
-      "end": "19:00",
-      "class": "Women's Self Defense Jiu-Jitsu",
-      "type": "",
-      "audience": "women",
-      "note": ""
-    },
-    {
-      "day": "Tuesday",
-      "start": "17:00",
-      "end": "18:00",
-      "class": "Kids Jiu-Jitsu",
+      "start": "17:15",
+      "end": "18:15",
+      "class": "Kids Kickboxing",
       "type": "",
       "audience": "kids",
       "note": ""
     },
     {
       "day": "Thursday",
-      "start": "17:00",
-      "end": "18:00",
-      "class": "Kids Jiu-Jitsu",
+      "start": "18:30",
+      "end": "19:30",
+      "class": "Adult BJJ",
       "type": "",
-      "audience": "kids",
+      "audience": "adult",
       "note": ""
     }
   ],

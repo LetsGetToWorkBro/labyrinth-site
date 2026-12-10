@@ -185,11 +185,10 @@ class Site:
         """The bookable classes (rows with a start time), in week order, for booking.js."""
         abbr = {"Monday": "Mon", "Tuesday": "Tue", "Wednesday": "Wed", "Thursday": "Thu", "Friday": "Fri",
                 "Saturday": "Sat", "Sunday": "Sun"}
-        crm = {"kids": "Kids 3-6", "women": "Womens", "adult": "Adult BJJ", "all": "Adult BJJ"}
         rows = sorted((r for r in self.schedule if r["start"]), key=lambda r: (DAYS.index(r["day"]), r["start"]))
         return [{"name": r["class"], "day": abbr[r["day"]], "time": fmt_time(r["start"]),
                  "audience": r["audience"] if r["audience"] in ("kids", "adult", "women") else "adult",
-                 "crm": crm.get(r["audience"], "Adult BJJ")} for r in rows]
+                 "crm": r["class"]} for r in rows]
 
     def booking_json(self):
         return json.dumps({
@@ -1069,8 +1068,7 @@ def loc_cards(S):
 # JSON-LD offer catalog; the page copy that describes them is in the page_* functions.
 PROGRAM_SERVICES = [
     ("Kids Jiu-Jitsu", "/programs/kids-bjj-wharton", "Brazilian jiu-jitsu classes for children in Wharton, TX."),
-    ("Women's Self Defense Jiu-Jitsu", "/programs/womens-self-defense-wharton", "Self defense built on Brazilian jiu-jitsu, for women, in Wharton, TX."),
-    ("Adult Brazilian Jiu-Jitsu", "/programs/adult-bjj-wharton", "Brazilian jiu-jitsu for adults in Wharton, TX. Class times to be announced."),
+    ("Adult Brazilian Jiu-Jitsu", "/programs/adult-bjj-wharton", "Brazilian jiu-jitsu for adults in Wharton, TX. Tuesday and Thursday, 6:30 to 7:30 PM."),
 ]
 
 AREAS_SERVED = ["Wharton", "El Campo", "East Bernard", "Boling", "Hungerford", "Louise"]
@@ -1139,8 +1137,8 @@ def team_facts_strip():
     j = jits_data
     return f"""<div class="prog-facts stagger">
       <div class="prog-fact"><div class="prog-fact__label">Nationally</div><div class="prog-fact__value"><em>Top {j.NATIONAL_TOP_PCT}%</em> of academies</div></div>
-      <div class="prog-fact"><div class="prog-fact__label">jits.gg rank</div><div class="prog-fact__value"><em>#{j.POWER_RANK}</em> by Overall Power</div></div>
-      <div class="prog-fact"><div class="prog-fact__label">Gold medals in 2026</div><div class="prog-fact__value"><em>{j.GOLDS_2026}</em></div></div>
+      <div class="prog-fact"><div class="prog-fact__label">jits.gg rank</div><div class="prog-fact__value"><em>#{j.NATIONAL_RANK}</em> of {j.NATIONAL_OF:,}</div></div>
+      <div class="prog-fact"><div class="prog-fact__label">Gold medals</div><div class="prog-fact__value"><em>{j.GOLDS}</em></div></div>
       <div class="prog-fact"><div class="prog-fact__label">Wins tracked</div><div class="prog-fact__value"><em>{j.WINS:,}</em></div></div>
     </div>
     <p class="team-note fade-in">These are the results of the Labyrinth BJJ team as reported by <a href="{j.ACADEMY_URL}" target="_blank" rel="noopener noreferrer">jits.gg</a> as of {j.AS_OF}. They are the whole team's record. Labyrinth BJJ Wharton is new, and none of these numbers are Wharton's.</p>"""
@@ -1483,11 +1481,11 @@ def page_home(S):
 def page_programs_hub(S):
     trail = [("/programs/", "Programs")]
     p = Page("/programs/", "programs/index.html", "Programs in Wharton, TX | Labyrinth BJJ Wharton",
-             "Programs at Labyrinth BJJ Wharton: kids jiu-jitsu, adult kickboxing, women's self defense jiu-jitsu and adult jiu-jitsu (coming soon). Your first class is free.",
+             "Programs at Labyrinth BJJ Wharton: kids and teens jiu-jitsu, kids kickboxing and adult jiu-jitsu. Your first class is free.",
              og_title="Programs at Labyrinth BJJ Wharton", crumbs=trail, priority="0.9")
     p.schema = [breadcrumb_schema(S, trail)]
     if S.live:
-        hub_note = 'Class times and prices are on the <a href="/schedule">schedule</a> and <a href="/pricing">pricing</a> pages. Adult class times have not been announced yet.'
+        hub_note = 'Class times and prices are on the <a href="/schedule">schedule</a> and <a href="/pricing">pricing</a> pages.'
     else:
         hub_note = "The Wharton class schedule and prices are coming soon. Until then, the free first class form is the way to get on the list."
     kids_now = ("The first kids classes are for %s." % esc(S.kids_ages)) if S.kids_ages else "Kids classes are on the timetable. Call or email us with your child's age and we will confirm the right class."
@@ -1546,7 +1544,7 @@ def adult_faqs(S):
 def page_adult(S):
     trail = [("/programs/", "Programs"), ("/programs/adult-bjj-wharton", "Adult BJJ")]
     desc = ("Adult jiu-jitsu in Wharton, TX at Labyrinth BJJ Wharton. Beginners welcome, led by Joe Herrera. "
-            "Adult class times coming soon. Your first class is free.")
+            "Adult BJJ Tuesday and Thursday, 6:30 to 7:30 PM. Your first class is free.")
     p = Page("/programs/adult-bjj-wharton", "programs/adult-bjj-wharton.html", "Adult BJJ Classes in Wharton, TX | Labyrinth BJJ Wharton",
              desc, og_title="Adult BJJ in Wharton, TX | Labyrinth BJJ Wharton", og_image="assets/og-wharton.jpg",
              crumbs=trail, priority="0.9")
@@ -1750,7 +1748,7 @@ def page_kids(S):
       <p>Most parents come to martial arts for one of three reasons. Their child is being pushed around at school and they want them to be able to handle it. Their child has energy that no amount of playground time absorbs. Or their child has tried a sport, sat on a bench for a season, and quietly decided they are not sporty.</p>
       <p><strong>Brazilian jiu-jitsu</strong> is a grappling art, leverage, position and control, with no striking in it, which makes it the martial art parents and pediatricians tend to be least nervous about. It is also one of the few children's activities where a small child who thinks carefully genuinely beats a bigger one who does not.</p>
       <p>{kids_now(S)}</p>
-      <p>Labyrinth BJJ is ranked in the top {jits_data.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{jits_data.POWER_RANK} by Overall Power, as of {jits_data.AS_OF}). That is a competition statistic about the whole Labyrinth team, not about Wharton. It is the record of the school Wharton belongs to, founded by the instructor Joe trains under.</p>
+      <p>Labyrinth BJJ is ranked in the top {jits_data.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{jits_data.NATIONAL_RANK} of {jits_data.NATIONAL_OF:,}, as of {jits_data.AS_OF}). That is a competition statistic about the whole Labyrinth team, not about Wharton. It is the record of the school Wharton belongs to, founded by the instructor Joe trains under.</p>
     </div>
   </div>
 </section>
@@ -1876,7 +1874,7 @@ def page_womens(S):
     <div class="prog-prose fade-in">
       <p>Women's self defense at Labyrinth BJJ Wharton is built on the Brazilian jiu-jitsu taught at every Labyrinth gym. Jiu-jitsu is a grappling art: leverage, position and control rather than strength or size, which is why so many people start with it for self defense, and why a smaller person can learn to deal with a bigger one.</p>
       <p>If you have never trained, or you simply have questions about what to expect, call or email us. Your first class is free, with no commitment.</p>
-      <p>Labyrinth BJJ is ranked in the top {jits_data.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{jits_data.POWER_RANK} by Overall Power, as of {jits_data.AS_OF}). That is the whole Labyrinth team's record, not Wharton's, and it is the school this class belongs to.</p>
+      <p>Labyrinth BJJ is ranked in the top {jits_data.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{jits_data.NATIONAL_RANK} of {jits_data.NATIONAL_OF:,}, as of {jits_data.AS_OF}). That is the whole Labyrinth team's record, not Wharton's, and it is the school this class belongs to.</p>
     </div>
   </div>
 </section>
@@ -2126,8 +2124,8 @@ def page_schedule(S):
     p = Page("/schedule", "schedule.html", "Class Schedule | Labyrinth BJJ Wharton",
              "", og_title="Class Schedule: Labyrinth BJJ Wharton", crumbs=trail, has_form=not has_real, priority="0.9", changefreq="weekly")
     if has_real:
-        p.description = "The class schedule at Labyrinth BJJ Wharton in Wharton, TX: kids jiu-jitsu, adult kickboxing and women's self defense. Your first class is free."
-        lead = "The weekly timetable at Labyrinth BJJ Wharton: kids jiu-jitsu, adult kickboxing and women's self defense. Your first class is free."
+        p.description = "The class schedule at Labyrinth BJJ Wharton in Wharton, TX: kids and teens jiu-jitsu, kids kickboxing and adult BJJ. Your first class is free."
+        lead = "The weekly timetable at Labyrinth BJJ Wharton: kids and teens jiu-jitsu, kids kickboxing and adult BJJ. Your first class is free."
     else:
         p.description = "The Labyrinth BJJ Wharton class schedule is coming soon. Get notified when class times are set and claim a free first class."
         lead = "The Wharton class schedule is not set yet. Tell us you are interested and you will be the first to know when it is, with your free first class on us."
@@ -2135,7 +2133,7 @@ def page_schedule(S):
              "It is on this page." if has_real else "As soon as it is confirmed. Put your name on the list and we will email you the moment it is posted."),
             ("Is the first class free?", "Yes. Your first class at Labyrinth BJJ Wharton is free, with no commitment."),
             ("Are there classes for kids?", kids_now(S) + (" The kids classes are on the timetable." if has_real else " Kids class times will be on this page when the schedule is set.")),
-            ("When are the adult jiu-jitsu classes?", "Adult jiu-jitsu class times have not been announced yet. Put your name on the list and we will email you as soon as they are.")]
+            ("When are the adult jiu-jitsu classes?", "Adult BJJ runs Tuesday and Thursday, 6:30 to 7:30 PM. Your first class is free.")]
     p.schema = [breadcrumb_schema(S, trail), faq_schema(faqs)]
     week = schedule_week(S, filters=True)
     if has_real:
@@ -2143,7 +2141,7 @@ def page_schedule(S):
   <div class="container" id="book">
 {section_head('Weekly timetable', 'CLASS TIMES')}
     {week}
-    <p class="prog-week__note fade-in">Your first class is free in any class that suits you. Adult jiu-jitsu class times have not been announced yet. Tell us when you arrive if you do not own a gi.</p>
+    <p class="prog-week__note fade-in">Your first class is free in any class that suits you. Tell us when you arrive if you do not own a gi.</p>
     <div class="prog-hero__cta fade-in">
       <a href="/contact#free-class" class="btn btn--gold">Get Your Free First Class</a>
     </div>
@@ -2853,7 +2851,7 @@ This file follows the llms.txt convention (https://llmstxt.org). While the site 
 
 ## Part of Labyrinth BJJ
 
-Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top {j.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{j.POWER_RANK} by Overall Power as of {j.AS_OF}). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: {PARENT_URL}
+Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top {j.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{j.NATIONAL_RANK} of {j.NATIONAL_OF:,} as of {j.AS_OF}). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: {PARENT_URL}
 """
     out = [f"# {SITE_NAME}", "",
            f"> Jiu-jitsu and kickboxing gym in Wharton, Texas, part of Labyrinth BJJ. Kids jiu-jitsu, adult kickboxing, women's self defense jiu-jitsu, adult jiu-jitsu (coming soon). Lead instructor: Joe Herrera, a brown belt under Prof. Anthony Curry. The first class is free.", "",
@@ -2890,7 +2888,7 @@ Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the to
             f"- [Coaches]({S.url}/coaches/)", f"- [Contact and free first class]({S.url}/contact)",
             f"- [Areas served]({S.url}/areas/): El Campo, East Bernard, Boling, Hungerford, Louise",
             "", "## Part of Labyrinth BJJ", "",
-            f"Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top {j.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{j.POWER_RANK} by Overall Power as of {j.AS_OF}). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: {PARENT_URL}", ""]
+            f"Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top {j.NATIONAL_TOP_PCT}% of academies nationally on jits.gg (#{j.NATIONAL_RANK} of {j.NATIONAL_OF:,} as of {j.AS_OF}). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: {PARENT_URL}", ""]
     return "\n".join(out)
 
 

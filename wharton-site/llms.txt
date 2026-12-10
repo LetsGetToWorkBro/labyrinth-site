@@ -17,18 +17,28 @@ This file follows the llms.txt convention (https://llmstxt.org). Every fact here
 
 ## Hours
 
-- Tue to Fri: 4:00 PM to 8:00 PM
+- Mon to Fri: 4:45 PM to 7:30 PM
 
 ## Class schedule
 
-- Tuesday, 5:00 PM to 6:00 PM: Kids Jiu-Jitsu
-- Tuesday, 6:00 PM to 7:00 PM: Adult Kickboxing
-- Wednesday, 5:00 PM to 6:00 PM: Kids Jiu-Jitsu
-- Wednesday, 6:00 PM to 7:00 PM: Women's Self Defense Jiu-Jitsu
-- Thursday, 5:00 PM to 6:00 PM: Kids Jiu-Jitsu
-- Thursday, 6:00 PM to 7:00 PM: Adult Kickboxing
-- Friday, 5:00 PM to 6:00 PM: Kids Jiu-Jitsu
-- Friday, 6:00 PM to 7:00 PM: Women's Self Defense Jiu-Jitsu
+- Monday, 4:45 PM to 5:15 PM: Kids Jiu-Jitsu (Ages 3-6)
+- Monday, 5:15 PM to 6:15 PM: Kids Jiu-Jitsu (Ages 7-12)
+- Monday, 5:15 PM to 6:15 PM: Teens Jiu-Jitsu (Ages 13-15)
+- Monday, 6:30 PM to 7:30 PM: Kids Jiu-Jitsu (Ages 7-12)
+- Monday, 6:30 PM to 7:30 PM: Teens Jiu-Jitsu (Ages 13-15)
+- Tuesday, 5:15 PM to 6:15 PM: Kids Kickboxing
+- Tuesday, 6:30 PM to 7:30 PM: Adult BJJ
+- Wednesday, 4:45 PM to 5:15 PM: Kids Jiu-Jitsu (Ages 3-6)
+- Wednesday, 5:15 PM to 6:15 PM: Kids Jiu-Jitsu (Ages 7-12)
+- Wednesday, 5:15 PM to 6:15 PM: Teens Jiu-Jitsu (Ages 13-15)
+- Wednesday, 6:30 PM to 7:30 PM: Kids Jiu-Jitsu (Ages 7-12)
+- Wednesday, 6:30 PM to 7:30 PM: Teens Jiu-Jitsu (Ages 13-15)
+- Thursday, 5:15 PM to 6:15 PM: Kids Kickboxing
+- Thursday, 6:30 PM to 7:30 PM: Adult BJJ
+- Friday, 5:15 PM to 6:15 PM: Kids Jiu-Jitsu (Ages 7-12)
+- Friday, 5:15 PM to 6:15 PM: Teens Jiu-Jitsu (Ages 13-15)
+- Friday, 6:30 PM to 7:30 PM: Kids Jiu-Jitsu (Ages 7-12)
+- Friday, 6:30 PM to 7:30 PM: Teens Jiu-Jitsu (Ages 13-15)
 
 ## Pricing
 
@@ -48,4 +58,4 @@ This file follows the llms.txt convention (https://llmstxt.org). Every fact here
 
 ## Part of Labyrinth BJJ
 
-Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top 1% of academies nationally on jits.gg (#36 by Overall Power as of December 7, 2026). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: https://labyrinth.vision
+Labyrinth BJJ was founded in 2021 by Prof. Anthony Curry and is ranked in the top 1% of academies nationally on jits.gg (#39 of 7,869 as of September 24, 2026). Those results belong to the whole Labyrinth team, not to the Wharton gym. Main site: https://labyrinth.vision
