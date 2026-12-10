@@ -22,3 +22,8 @@
 /location             /contact                    301
 /faq                  /#faq                       301
 /privacy              /privacy-policy             301
+# The Grand Opening page: short links for the flyer and for word of mouth.
+/giveaway             /grand-opening              301
+/founding             /grand-opening              301
+/enter                /grand-opening              301
+/win                  /grand-opening              301

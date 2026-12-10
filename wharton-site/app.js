@@ -226,6 +226,84 @@
     });
   });
 
+  // ===== THE GRAND OPENING FORM (/grand-opening) =====
+  /*
+   * One form, two asks: enter the giveaway, and/or request the founding member rate. Both go to the same CRM
+   * door as every other form here (book-trial) and land as an ordinary lead; the note says which of the two was
+   * asked, which is how the front desk finds the entries (and the people to call about the rate):
+   *
+   *   WHARTON: Grand Opening, giveaway entry, wants the founding rate ($150/mo for the first year), for a child, from /grand-opening
+   *
+   * The same rules as the enquiry form above: nothing is shown as saved unless the CRM says { ok: true }, a
+   * hidden "company" field catches bots, and no class date is sent. In addition:
+   *  - the page tells the visitor, before and after, that online entries close when opening day begins. The
+   *    generator writes that moment (Central time) into data-closes. A page left open past it, or read after
+   *    it, shows the closed message instead of a form, and a submit after it sends nothing;
+   *  - at least one of the two boxes must be ticked;
+   *  - what the visitor is told afterwards depends on what they chose. The wording is written by the generator
+   *    (data-messages), so the copy lives in one place.
+   */
+  document.querySelectorAll('form[data-wharton-giveaway]').forEach(function (form) {
+    var wrap = form.closest('.go-form');
+    var errorEl = form.querySelector('.w-form__error');
+    var pickErr = form.querySelector('.go-pick-error');
+    var btn = form.querySelector('button[type="submit"]');
+    var success = wrap && wrap.querySelector('.form-success');
+    var closedEl = wrap && wrap.querySelector('.go-closed');
+    var closesAt = Date.parse((wrap && wrap.getAttribute('data-closes')) || '');
+    var messages = {};
+    try { messages = JSON.parse(form.getAttribute('data-messages') || '{}'); } catch (e) { messages = {}; }
+
+    function isClosed() { return !isNaN(closesAt) && Date.now() >= closesAt; }
+    function showClosed() { form.hidden = true; if (closedEl) closedEl.hidden = false; }
+    if (isClosed()) showClosed();
+
+    function payload() {
+      var v = function (n) { var el = form.elements[n]; return el ? String(el.value || '').trim() : ''; };
+      var who = v('who');
+      var parts = ['WHARTON: Grand Opening'];
+      if (form.elements.enter.checked) parts.push('giveaway entry');
+      if (form.elements.rate.checked) parts.push('wants the founding rate (' + (form.getAttribute('data-rate-label') || 'founding rate') + ')');
+      if (WHO[who]) parts.push('for ' + WHO[who]);
+      parts.push('from ' + location.pathname);
+      return { name: v('name'), email: v('email'), phone: v('phone'), program: PROGRAMS[who] || '', note: parts.join(', ') };
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (errorEl) errorEl.hidden = true;
+      if (isClosed()) { showClosed(); return; }
+
+      var trap = form.elements.company;                  // bots fill every field: say nothing, send nothing
+      if (trap && trap.value) return;
+
+      var enter = form.elements.enter.checked, rate = form.elements.rate.checked;
+      if (pickErr) pickErr.hidden = enter || rate;
+      var bad = validate(form);
+      if (!enter && !rate) { form.elements.enter.focus(); return; }
+      if (bad.length) { bad[0].focus(); return; }
+
+      var label = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+
+      sendToCrm(payload()).then(function (ok) {
+        if (btn) { btn.disabled = false; btn.textContent = label; }
+        if (ok) {
+          var m = messages[enter && rate ? 'both' : (enter ? 'enter' : 'rate')] || { title: 'Thank you!', text: '' };
+          form.hidden = true;
+          if (success) {
+            success.querySelector('.form-success__title').textContent = m.title;
+            success.querySelector('.form-success__text').textContent = m.text;
+            success.classList.add('show');
+            success.focus();
+          }
+        } else if (errorEl) {
+          errorEl.hidden = false;
+        }
+      });
+    });
+  });
+
   // Exposed so the test suite can drive the CRM call without a real form.
   window.WhartonCrm = { send: sendToCrm, url: CRM_URL };
 })();
