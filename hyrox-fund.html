@@ -114,15 +114,25 @@
       THE TOTAL IS UPDATED BY HAND. Gifts come in by Zelle and Venmo, which this page cannot see.
       To change the bar, change data-raised below (whole dollars, e.g. data-raised="125") and the
       two plain-text numbers marked "no-JavaScript copy" to match, then deploy.
+      The card button (Stripe Payment Link) shows only when data-stripe-url holds a donate.stripe.com or
+      buy.stripe.com address; empty, the page shows Zelle and Venmo alone.
     -->
-    <div class="hf" id="hf" data-goal="500" data-raised="0">
+    <div class="hf" id="hf" data-goal="500" data-raised="0" data-stripe-url="">
       <p class="hf-raised"><strong id="hf-raised">$0</strong> <span>raised of <span id="hf-goal">$500</span> goal</span></p><!-- no-JavaScript copy -->
       <div class="hf-bar" id="hf-bar" role="progressbar" aria-label="Team fund progress" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><span id="hf-fill" style="width:0"></span></div>
       <p class="hf-pct" id="hf-pct" hidden></p>
       <p class="hf-first" id="hf-first">Be the first to give. Every gift, big or small, moves the bar.</p>
       <p class="hf-asof">We update this total by hand as gifts come in.</p>
 
+      <p class="hf-thanks hf-thanks--gift" id="hf-gift" role="status" hidden>Thank you for your gift to the kids&rsquo; HYROX team fund.</p>
+
       <p class="hf-pick" id="hf-pick">Two ways to give</p>
+
+      <div class="hf-way hf-way--card" id="hf-card" hidden>
+        <p class="hf-way__name">Card, Apple Pay or Google Pay</p>
+        <p class="hf-way__how">The easiest way. Pick any amount on Stripe&rsquo;s secure page and pay with your card or your phone.</p>
+        <a class="hx-btn hx-btn--volt" id="hf-stripe" href="#give" rel="noopener noreferrer">Give by card or Apple Pay</a>
+      </div>
 
       <div class="hf-way">
         <p class="hf-way__name">Zelle</p>
@@ -218,7 +228,8 @@
 .hf-note { margin: 16px 0 0; color: var(--text-muted); font-size: 13.5px; line-height: 1.55; }
 .hf-note strong { color: #f6f8ee; }
 .hf-thanks { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(227, 255, 46, 0.14); color: #f6f8ee; font-weight: 700; }
-.hf-thanks[hidden], .hf-pct[hidden], .hf-first[hidden] { display: none !important; }
+.hf-thanks[hidden], .hf-pct[hidden], .hf-first[hidden], .hf-way[hidden] { display: none !important; }
+.hf-way--card { border-color: var(--volt); }
 .hf-steps { margin: 18px 0 0; padding-left: 22px; list-style: decimal; max-width: 680px; color: var(--text-muted); font-size: 16.5px; line-height: 1.7; }
 .hf-steps li { margin: 0 0 10px; padding-left: 6px; }
 .hf-steps strong { color: #f6f8ee; }
@@ -247,6 +258,16 @@
     $('hf-pct').textContent = pct + '% of the goal';
   }
   if (raised >= goal) $('hf-thanks').hidden = false;
+
+  // The card button: only for a Stripe Payment Link, and the heading counts the ways to give.
+  var stripe = (box.getAttribute('data-stripe-url') || '').trim();
+  if (/^https:\/\/(donate|buy)\.stripe\.com\/[A-Za-z0-9_\-]+$/.test(stripe)) {
+    $('hf-stripe').setAttribute('href', stripe);
+    $('hf-card').hidden = false;
+    $('hf-pick').textContent = 'Three ways to give';
+  }
+  // Stripe sends a donor back here with ?donated=1 (set as the Payment Link's "after payment" address).
+  try { if (/[?&]donated=1\b/.test(window.location.search)) $('hf-gift').hidden = false; } catch (e) { /* a nicety */ }
 
   // The copy button: the number goes to the clipboard, or is selected for the person to copy when the browser will not.
   var btn = $('hf-copy'), shown = btn.textContent, timer;
