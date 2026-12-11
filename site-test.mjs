@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
-import { readFileSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
@@ -17,6 +18,10 @@ const server = createServer((req,res)=>{
   let p = decodeURIComponent(req.url.split('?')[0])
   let f = join(ROOT, p)
   if (p.endsWith('/')) f = join(ROOT, p, 'index.html')
+  // Cloudflare Pages also serves a folder's index.html for the bare folder
+  // path (/review, not just /review/); without this the crawl dies on the
+  // first folder link with EISDIR.
+  if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html')
   if (!existsSync(f) && existsSync(f + '.html')) f = f + '.html'
   if (!existsSync(f)) { res.statusCode = 404; res.end('404'); return }
   res.setHeader('content-type', TYPES[extname(f)] ?? 'application/octet-stream')
@@ -24,7 +29,15 @@ const server = createServer((req,res)=>{
 })
 await new Promise(r=>server.listen(4620,'127.0.0.1',r))
 
-const browser = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args:['--no-proxy-server'] })
+// The browser path is resolved, not hard-coded: CHROMIUM_PATH or CHROME
+// wins, then the fleet path this suite was written on, then any Chromium in
+// the local Playwright cache. The old hard-coded path made the suite
+// unrunnable on every other machine.
+const chromeCandidates = [process.env.CHROMIUM_PATH, process.env.CHROME, '/opt/pw-browsers/chromium-1194/chrome-linux/chrome']
+const pwCache = join(homedir(), '.cache', 'ms-playwright')
+if (existsSync(pwCache)) for (const d of readdirSync(pwCache).sort().reverse()) for (const rel of ['chrome-linux64/chrome', 'chrome-linux/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell']) chromeCandidates.push(join(pwCache, d, rel))
+const chromePath = chromeCandidates.find(c => c && existsSync(c))
+const browser = await chromium.launch({ ...(chromePath ? { executablePath: chromePath } : {}), args:['--no-proxy-server'] })
 // SITE_TEST_NOW=2026-12-10T15:00:00Z node site-test.mjs runs the whole suite as if it were that day (a test that pins its own clock still does), to prove that no check depends on which season
 // the homepage happens to be wearing on the day somebody runs it.
 if (process.env.SITE_TEST_NOW) { const nc = browser.newContext.bind(browser); browser.newContext = async o => { const c = await nc(o); await c.clock.setFixedTime(new Date(process.env.SITE_TEST_NOW)); return c } }
