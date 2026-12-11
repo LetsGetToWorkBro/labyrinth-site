@@ -50,6 +50,11 @@
 /donations                      /donate             301
 /give                           /donate             301
 
+# /hyrox-fund is the kids' HYROX team fund page (hyrox-fund.html), the one printed on the flyer. Other ways people say it.
+/hyrox-donate                   /hyrox-fund         301
+/hyroxfund                      /hyrox-fund         301
+/hyrox-give                     /hyrox-fund         301
+
 # labyrinth.vision/ennova is printed on the resident card. The QR code carries
 # the exact URL, but anybody typing it off the card is reading a proper noun and
 # will reasonably capitalise it. Path matching here is case sensitive, so /Ennova
