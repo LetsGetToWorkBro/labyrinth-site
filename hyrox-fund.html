@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="/chat.css?v=927c6ee4">
 
 <title>Kids' HYROX Team Fund: Help Labyrinth Kids Race | Labyrinth BJJ Fulshear</title>
-<meta name="description" content="Chip in to the Labyrinth kids' HYROX team fund by Zelle or Venmo. Our goal is $500, to help Fulshear kids ages 8 to 15 get to the starting line at HYROX Youngstars Houston, April 3 to 4, 2027.">
+<meta name="description" content="Chip in to the Labyrinth kids' HYROX team fund by card, Apple Pay, Zelle or Venmo. Our goal is $500, to help Fulshear kids ages 8 to 15 get to the starting line at HYROX Youngstars Houston, April 3 to 4, 2027.">
 <link rel="canonical" href="https://labyrinth.vision/hyrox-fund">
 <meta property="og:title" content="Help Labyrinth kids get to the HYROX Youngstars starting line">
-<meta property="og:description" content="Chip in to the Labyrinth kids' HYROX team fund by Zelle or Venmo. Our goal is $500, to help Fulshear kids ages 8 to 15 get to the starting line at HYROX Youngstars Houston, April 3 to 4, 2027.">
+<meta property="og:description" content="Chip in to the Labyrinth kids' HYROX team fund by card, Apple Pay, Zelle or Venmo. Our goal is $500, to help Fulshear kids ages 8 to 15 get to the starting line at HYROX Youngstars Houston, April 3 to 4, 2027.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://labyrinth.vision/hyrox-fund">
 <meta property="og:site_name" content="Labyrinth BJJ">
@@ -42,7 +42,7 @@
   "@type": "WebPage",
   "name": "Kids' HYROX Team Fund at Labyrinth BJJ",
   "url": "https://labyrinth.vision/hyrox-fund",
-  "description": "Chip in to the Labyrinth kids' HYROX team fund by Zelle or Venmo. Our goal is $500, to help Fulshear kids ages 8 to 15 get to the starting line at HYROX Youngstars Houston, April 3 to 4, 2027.",
+  "description": "Chip in to the Labyrinth kids' HYROX team fund by card, Apple Pay, Zelle or Venmo. Our goal is $500, to help Fulshear kids ages 8 to 15 get to the starting line at HYROX Youngstars Houston, April 3 to 4, 2027.",
   "publisher": {"@type": "Organization", "name": "Labyrinth BJJ", "url": "https://labyrinth.vision"}
 }
 </script>
@@ -114,10 +114,11 @@
       THE TOTAL IS UPDATED BY HAND. Gifts come in by Zelle and Venmo, which this page cannot see.
       To change the bar, change data-raised below (whole dollars, e.g. data-raised="125") and the
       two plain-text numbers marked "no-JavaScript copy" to match, then deploy.
-      The card button (Stripe Payment Link) shows only when data-stripe-url holds a donate.stripe.com or
-      buy.stripe.com address; empty, the page shows Zelle and Venmo alone.
+      The card button is the Stripe Payment Link in data-stripe-url (and in the button's own href, for a
+      browser with no JavaScript). If data-stripe-url is ever not a donate.stripe.com or buy.stripe.com
+      address, the script hides the button and the page shows Zelle and Venmo alone.
     -->
-    <div class="hf" id="hf" data-goal="500" data-raised="0" data-stripe-url="">
+    <div class="hf" id="hf" data-goal="500" data-raised="0" data-stripe-url="https://buy.stripe.com/9B65kEgsJ96C1Br9A7gjC0n">
       <p class="hf-raised"><strong id="hf-raised">$0</strong> <span>raised of <span id="hf-goal">$500</span> goal</span></p><!-- no-JavaScript copy -->
       <div class="hf-bar" id="hf-bar" role="progressbar" aria-label="Team fund progress" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><span id="hf-fill" style="width:0"></span></div>
       <p class="hf-pct" id="hf-pct" hidden></p>
@@ -126,12 +127,12 @@
 
       <p class="hf-thanks hf-thanks--gift" id="hf-gift" role="status" hidden>Thank you for your gift to the kids&rsquo; HYROX team fund.</p>
 
-      <p class="hf-pick" id="hf-pick">Two ways to give</p>
+      <p class="hf-pick" id="hf-pick">Three ways to give</p>
 
-      <div class="hf-way hf-way--card" id="hf-card" hidden>
+      <div class="hf-way hf-way--card" id="hf-card">
         <p class="hf-way__name">Card, Apple Pay or Google Pay</p>
         <p class="hf-way__how">The easiest way. Pick any amount on Stripe&rsquo;s secure page and pay with your card or your phone.</p>
-        <a class="hx-btn hx-btn--volt" id="hf-stripe" href="#give" rel="noopener noreferrer">Give by card or Apple Pay</a>
+        <a class="hx-btn hx-btn--volt" id="hf-stripe" href="https://buy.stripe.com/9B65kEgsJ96C1Br9A7gjC0n" rel="noopener noreferrer">Give by card or Apple Pay</a>
       </div>
 
       <div class="hf-way">
@@ -148,7 +149,7 @@
         <a class="hx-btn hx-btn--volt" href="https://venmo.com/u/curryholdings" target="_blank" rel="noopener noreferrer">Give on Venmo</a>
       </div>
 
-      <p class="hf-note">Please put <strong>HYROX</strong> in the note so we can count your gift. On Venmo the account shows the name Anthony Curry, Labyrinth&rsquo;s owner.</p>
+      <p class="hf-note">On Zelle or Venmo, please put <strong>HYROX</strong> in the note so we can count your gift. On Venmo the account shows the name Anthony Curry, Labyrinth&rsquo;s owner.</p>
       <p class="hf-thanks" id="hf-thanks" hidden>Goal reached. Thank you to everyone who gave. Gifts are still welcome.</p>
     </div>
 
@@ -177,9 +178,9 @@
     <p class="hx-label"><svg class="bolt" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13.2 2 4.5 13.4h6L9.3 22l9.2-12.2h-6.1z"/></svg>How to give</p>
     <h2 class="hx-h2">THREE STEPS</h2>
     <ol class="hf-steps">
-      <li><strong>Pick Zelle or Venmo.</strong> Zelle to <strong>(361) 554-2410</strong>, or Venmo to <strong>@curryholdings</strong>.</li>
+      <li><strong>Pick how you want to give.</strong> Card or Apple Pay with the button at the top, Zelle to <strong>(361) 554-2410</strong>, or Venmo to <strong>@curryholdings</strong>.</li>
       <li><strong>Send any amount.</strong> Whatever feels right moves the bar.</li>
-      <li><strong>Put HYROX in the note.</strong> That is how we know your gift is for the kids&rsquo; team fund.</li>
+      <li><strong>On Zelle or Venmo, put HYROX in the note.</strong> That is how we know your gift is for the kids&rsquo; team fund. Card gifts are already marked for it.</li>
     </ol>
     <div class="hx-cta">
       <a href="#give" class="hx-btn hx-btn--volt">Back to the top</a>
@@ -265,6 +266,9 @@
     $('hf-stripe').setAttribute('href', stripe);
     $('hf-card').hidden = false;
     $('hf-pick').textContent = 'Three ways to give';
+  } else {
+    $('hf-card').hidden = true;
+    $('hf-pick').textContent = 'Two ways to give';
   }
   // Stripe sends a donor back here with ?donated=1 (set as the Payment Link's "after payment" address).
   try { if (/[?&]donated=1\b/.test(window.location.search)) $('hf-gift').hidden = false; } catch (e) { /* a nicety */ }
